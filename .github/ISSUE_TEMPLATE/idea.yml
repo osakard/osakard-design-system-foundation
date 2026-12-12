@@ -1,0 +1,16 @@
+name: Suggest a change
+description: A token, a rule or a guideline that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: What an app cannot do today, and why. Not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Optional. Keep the two layers in mind; there are no component tokens.

@@ -1,0 +1,35 @@
+name: Report an error
+description: A wrong token value, a doc that says something false, or a tool that misbehaves.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Tokens
+        - Docs
+        - Validator or scripts
+        - Preview
+        - CI
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: The token path, the file and line, or the command you ran.
+      placeholder: '`docs/color-usage.md` says black text works on `gray.500`, but the contrast is 4.49:1.'
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.0.1

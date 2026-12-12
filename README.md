@@ -1,5 +1,9 @@
 # Osakard Studio design system foundation
 
+[![CI](https://github.com/osakard/osakard-design-system-foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/osakard/osakard-design-system-foundation/actions/workflows/ci.yml)
+[![Preview](https://github.com/osakard/osakard-design-system-foundation/actions/workflows/pages.yml/badge.svg)](https://osakard.github.io/osakard-design-system-foundation/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 The design tokens every Osakard Studio app shares, as platform-agnostic JSON in the
 [Design Tokens Community Group](https://www.designtokens.org/) 2025.10 format.
 
@@ -36,9 +40,9 @@ Version 0.0.x ships the colour primitives. Semantic tokens come next (see [Roadm
 | `color.green`                | 50 to 950 | 500 `#22b357`                                      |
 | `color.lilac`                | 50 to 950 | 500 `#8c52ff`, the OSAKARD lilac                   |
 
-`npm run preview` builds every swatch with its OKLCH value and its text contrast into
-`dist/index.html`; the Preview workflow publishes the same page on GitHub Pages at each push on
-`main`.
+**[See every swatch](https://osakard.github.io/osakard-design-system-foundation/)**, with its OKLCH value and its text contrast. `npm run preview` builds
+the same page into `dist/index.html`; the Preview workflow publishes it on GitHub Pages at each
+push on `main`.
 
 ## Getting started
 

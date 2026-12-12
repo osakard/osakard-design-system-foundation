@@ -18,3 +18,6 @@ First release, to be tagged `v0.0.1`.
 - Tests that keep the contrast tables of the colour usage guide in line with the tokens.
 - A colour preview generated from the tokens and published on GitHub Pages.
 - Guidelines: naming, adding a token, using the foundation in an app, colour usage.
+- Security policy, issue templates and pull request template.
+
+[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/commits/main
