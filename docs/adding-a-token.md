@@ -1,0 +1,60 @@
+# Adding a token
+
+## Before adding one
+
+- **Primitives are locked.** A new primitive is added only for a need no existing value covers.
+  Look for a semantic token first, then for a primitive to point it to.
+- **A semantic token always points to a primitive.** Never write a raw value in `tokens/semantic/`.
+
+## Steps
+
+1. Put the token in `tokens/primitives/` (raw values) or `tokens/semantic/` (references), in a
+   file named `<topic>.tokens.json`, in the group it belongs to. The validator reads every
+   `*.tokens.json` file in these two folders, takes the layer from the folder, and refuses anything
+   else there. Every token has a `$type`, its own or one set on a parent group.
+2. Write a colour in OKLCH with its hex fallback, as the
+   [DTCG Color Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-color-20251028/) defines it:
+
+   ```json
+   "300": {
+     "$value": {
+       "colorSpace": "oklch",
+       "components": [0.9045, 0.1526, 95.16],
+       "hex": "#ffde59"
+     },
+     "$description": "OSAKARD gold (#ffde59), anchor of the scale."
+   }
+   ```
+
+   Lightness goes from 0 to 1, chroma from 0, hue in degrees. A gray has no hue: write `"none"`.
+   If the hex is wrong or missing, `npm run validate` prints the one it expects. A translucent
+   colour adds `"alpha"`; its hex stays the 6-digit opaque colour.
+
+   A semantic token holds a curly-brace reference to a primitive instead:
+
+   ```json
+   "content": {
+     "$type": "color",
+     "primary": { "$value": "{color.black}" }
+   }
+   ```
+
+3. Add a `$description` when the token needs one: where a primitive comes from, what a semantic
+   token is for.
+4. Run `npm run check`, then `npm run preview` and open `dist/index.html` to see the result.
+5. Add a line to `CHANGELOG.md` under "Unreleased".
+6. Open a pull request.
+
+## What the validator checks
+
+| Rule          | Checks                                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `files`       | `tokens/` holds only the two layer folders and `*.tokens.json` files of valid JSON, at least one                           |
+| `schema`      | The file matches the official DTCG 2025.10 JSON Schema                                                                     |
+| `unsupported` | No `$extends` group and no `$ref` reference: this repository uses neither yet                                              |
+| `type`        | Every token has a `$type`, its own or inherited from a group                                                               |
+| `duplicate`   | A token path is declared once, across every file                                                                           |
+| `naming`      | Kebab-case names and scale steps                                                                                           |
+| `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type |
+| `color`       | Every colour is a DTCG colour object in OKLCH, in the sRGB gamut, with an exact 6-digit hex fallback                       |
+| `scale`       | Every scale has its eleven steps, each darker than the one before                                                          |

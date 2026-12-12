@@ -1,0 +1,50 @@
+# Using the foundation in an app
+
+The foundation ships JSON only. Each app turns it into its own platform code.
+
+## How an app gets a version
+
+1. **Pick a version.** Every release is a git tag, `v0.0.1` for example.
+2. **Fetch the tokens at that tag.** In an app's GitHub workflow:
+
+   ```yaml
+   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+     with:
+       repository: ${{ github.repository_owner }}/osakard-design-system-foundation
+       ref: v0.0.1
+       path: foundation
+       sparse-checkout: tokens
+   ```
+
+3. **Transform them in the app.** The app's own transformer (Style Dictionary, a Swift template,
+   anything else) reads `foundation/tokens/` and writes the app's code.
+4. **Open a pull request in the app** with the regenerated code, so every change of the design
+   system is reviewed where it lands.
+
+## Reading the token files
+
+- A colour is `{ "colorSpace": "oklch", "components": [L, C, H], "hex": "#rrggbb" }`. Platforms
+  that support OKLCH (CSS `oklch()`) can use the components; others use `hex`, the exact 8-bit
+  sRGB value. The hue is `"none"` for black, white and grays. A translucent colour adds `alpha`.
+- `$type` is usually set on a group and inherited by every token below it.
+- A semantic token's `$value` is a curly-brace reference (`{color.black}`): follow it, possibly
+  through other semantic tokens, to a primitive.
+- Each file's `$schema` names the official DTCG 2025.10 schema, so an editor or validator can check
+  it.
+
+## Why transformers live in the apps
+
+Two apps may need different outputs, or a template written for one of them only. A transformer
+that serves one app is not foundation, so this repository stays platform-agnostic.
+
+## Versions
+
+Versions follow [Semantic Versioning](https://semver.org/), read for tokens:
+
+| Change                                                          | Version |
+| --------------------------------------------------------------- | ------- |
+| A token is removed or renamed, or a semantic token changes role | Major   |
+| A token is added                                                | Minor   |
+| A value is adjusted without changing its role; docs and tooling | Patch   |
+
+Before 1.0.0, any release may change tokens; the changelog says which.

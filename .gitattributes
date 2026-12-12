@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.tokens.json linguist-language=JSON
+schemas/** linguist-vendored
