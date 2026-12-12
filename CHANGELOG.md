@@ -7,7 +7,9 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
-First release, to be tagged `v0.0.1`.
+## [0.0.1] - 2026-12-12
+
+First release.
 
 ### Added
 
@@ -20,4 +22,5 @@ First release, to be tagged `v0.0.1`.
 - Guidelines: naming, adding a token, using the foundation in an app, colour usage.
 - Security policy, issue templates and pull request template.
 
-[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/commits/main
+[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.0.1
