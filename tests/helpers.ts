@@ -1,12 +1,18 @@
-import type { Layer, TokenFile } from '../src/tokens.ts';
+import type { Layer, Mode, TokenFile } from '../src/tokens.ts';
 
 /** An in-memory token file, for rules that need a fixture. */
 export function file(
   layer: Layer,
   json: Record<string, unknown>,
   path = `tokens/${layer}/test.tokens.json`,
+  mode?: Mode,
 ): TokenFile {
-  return { path, layer, json };
+  return { path, layer, ...(mode && { mode }), json };
+}
+
+/** An in-memory semantic file of one mode. */
+export function semanticFile(mode: Mode, json: Record<string, unknown>, name = 'test'): TokenFile {
+  return file('semantic', json, `tokens/semantic/${mode}/${name}.tokens.json`, mode);
 }
 
 /** A colour token in OKLCH, with its hex fallback. */

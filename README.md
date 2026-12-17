@@ -11,7 +11,11 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-Version 0.0.x ships the colour primitives. Semantic tokens come next (see [Roadmap](#roadmap)).
+It holds the colours today: primitives, and semantic tokens in light and dark modes. Typography,
+shape and motion come next (see [Roadmap](#roadmap)).
+
+**[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
+tokens in both modes, then every primitive with its OKLCH value and its text contrast.
 
 ## Principles
 
@@ -28,21 +32,75 @@ Version 0.0.x ships the colour primitives. Semantic tokens come next (see [Roadm
   built around its brand anchor, so the same step is not equally light across hues: the text colour
   a step takes is in [colour usage](docs/color-usage.md#text-on-a-colour).
 
+## Semantic colours
+
+What an app uses. Each token has one name and one role in both modes; the light and dark columns
+give the primitive it points to, without its `color.` prefix.
+
+### `background`
+
+| Token                            | Light        | Dark         | Use                                                                                       |
+| -------------------------------- | ------------ | ------------ | ----------------------------------------------------------------------------------------- |
+| `background.page`                | `gray.50`    | `gray.950`   | Background of the whole screen.                                                           |
+| `background.surface`             | `white`      | `gray.900`   | Cards, sheets and panels on the page.                                                     |
+| `background.surface-highlighted` | `gray.100`   | `gray.800`   | A tappable row, card or secondary button on background.surface, while hovered or pressed. |
+| `background.accent`              | `yellow.300` | `yellow.300` | OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent.       |
+| `background.accent-hover`        | `yellow.400` | `yellow.400` | The gold call to action under a pointer. Takes content.on-accent.                         |
+| `background.accent-pressed`      | `yellow.500` | `yellow.500` | The gold call to action while pressed. Takes content.on-accent.                           |
+| `background.success`             | `green.100`  | `green.950`  | Subtle fill of a message about success.                                                   |
+| `background.warning`             | `orange.100` | `orange.950` | Subtle fill of a message about a warning.                                                 |
+| `background.danger`              | `red.100`    | `red.950`    | Subtle fill of a message about danger or an error.                                        |
+| `background.info`                | `lilac.100`  | `lilac.950`  | Subtle fill of a message about information.                                               |
+
+### `content`
+
+| Token               | Light        | Dark         | Use                                                                   |
+| ------------------- | ------------ | ------------ | --------------------------------------------------------------------- |
+| `content.primary`   | `gray.950`   | `gray.50`    | Main text and icons.                                                  |
+| `content.secondary` | `gray.600`   | `gray.400`   | Supporting text and icons: captions, hints, metadata.                 |
+| `content.on-accent` | `gray.950`   | `gray.950`   | Text and icons on background.accent and its hover and pressed states. |
+| `content.success`   | `green.700`  | `green.400`  | Text and icons that report a success.                                 |
+| `content.warning`   | `orange.700` | `orange.400` | Text and icons that warn.                                             |
+| `content.danger`    | `red.600`    | `red.400`    | Text and icons for an error or a destructive action.                  |
+| `content.info`      | `lilac.600`  | `lilac.300`  | Text and icons that inform, and links.                                |
+
+### `border`
+
+| Token                | Light        | Dark         | Use                                                                                                                                                 |
+| -------------------- | ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `border.default`     | `gray.200`   | `gray.800`   | Decorative borders and dividers.                                                                                                                    |
+| `border.strong`      | `gray.500`   | `gray.500`   | Borders that carry meaning, such as the edge of a field: 3:1 at least.                                                                              |
+| `border.focus`       | `yellow.300` | `yellow.300` | Keyboard focus ring: the outer, gold band. Always drawn with border.focus-inner.                                                                    |
+| `border.focus-inner` | `gray.950`   | `gray.950`   | Keyboard focus ring: the inner, dark band, between the control and the gold. It keeps the ring visible on a light surface and around a gold button. |
+
+Text on its background, `border.strong` on the neutral backgrounds and the two bands of the focus
+ring are checked for contrast in both modes on every pull request (WCAG 2.1 AA).
+[Colour usage](docs/color-usage.md) covers the states and the focus ring.
+
 ## Colour primitives
 
-| Token                        | Steps     | Anchor                                             |
-| ---------------------------- | --------- | -------------------------------------------------- |
-| `color.black`, `color.white` |           | `#000000`, `#ffffff`                               |
-| `color.gray`                 | 50 to 950 | 50 `#f9f9f9` page background, 200 `#e6e6e6` border |
-| `color.yellow`               | 50 to 950 | 300 `#ffde59`, the OSAKARD gold                    |
-| `color.orange`               | 50 to 950 | 500 `#ff7a1a`                                      |
-| `color.red`                  | 50 to 950 | 500 `#ee2f3b`                                      |
-| `color.green`                | 50 to 950 | 500 `#22b357`                                      |
-| `color.lilac`                | 50 to 950 | 500 `#8c52ff`, the OSAKARD lilac                   |
+`color.black` is `#000000` and `color.white` is `#ffffff`. The six scales, each built around its
+anchor:
 
-**[See every swatch](https://osakard.github.io/osakard-design-system-foundation/)**, with its OKLCH value and its text contrast. `npm run preview` builds
-the same page into `dist/index.html`; the Preview workflow publishes it on GitHub Pages at each
-push on `main`.
+| Step  | `color.gray` | `color.yellow` | `color.orange` | `color.red` | `color.green` | `color.lilac` |
+| ----- | ------------ | -------------- | -------------- | ----------- | ------------- | ------------- |
+| `50`  | `#f9f9f9`    | `#fffae8`      | `#fff9f5`      | `#fff8f8`   | `#f0fff2`     | `#f7f5ff`     |
+| `100` | `#f0f0f0`    | `#fff5d0`      | `#ffefe6`      | `#ffe9e7`   | `#d8fcdd`     | `#efe6ff`     |
+| `200` | `#e6e6e6`    | `#ffeca2`      | `#ffdcca`      | `#ffcec9`   | `#baf0c3`     | `#dcd4ff`     |
+| `300` | `#d4d4d4`    | `#ffde59`      | `#ffc3a3`      | `#ffa7a1`   | `#95dfa4`     | `#c3b5ff`     |
+| `400` | `#a4a4a4`    | `#e7bf3b`      | `#ffa371`      | `#ff726e`   | `#67cb80`     | `#a88bff`     |
+| `500` | `#747474`    | `#cda01e`      | `#ff7a1a`      | `#ee2f3b`   | `#22b357`     | `#8c52ff`     |
+| `600` | `#555555`    | `#b38400`      | `#db6000`      | `#d1122a`   | `#009844`     | `#793ee3`     |
+| `700` | `#404040`    | `#966900`      | `#b44a00`      | `#b1001e`   | `#007c36`     | `#652ec3`     |
+| `800` | `#262626`    | `#795000`      | `#8e3600`      | `#8f0016`   | `#006129`     | `#5220a2`     |
+| `900` | `#171717`    | `#5c3900`      | `#692400`      | `#6e000f`   | `#00481d`     | `#3f1481`     |
+| `950` | `#0a0a0a`    | `#402400`      | `#461300`      | `#4f0008`   | `#003011`     | `#2d0b5f`     |
+
+Anchors: `gray.50` and `gray.200`, `yellow.300` (the OSAKARD gold), `orange.500`, `red.500`,
+`green.500` and `lilac.500` (the OSAKARD lilac).
+
+`npm run preview` builds the [preview](https://osakard.github.io/osakard-design-system-foundation/)
+into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on every push to `main`.
 
 ## Getting started
 
@@ -58,13 +116,14 @@ in [CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
 ```text
 tokens/
-  primitives/        Raw values (colour today)
-  semantic/          Roles pointing to primitives (next)
-src/                 Token loading, colour maths, validation rules
-scripts/             validate, build-preview, update-schema
-tests/               Rule and colour tests (node:test)
-schemas/dtcg/        Official DTCG 2025.10 JSON Schema, vendored
-docs/                Guidelines
+  primitives/            Raw values (colour today)
+  semantic/              Roles pointing to primitives, one folder per mode
+  osakard.resolver.json  Which files make up each mode
+src/                     Token loading, colour maths, validation rules
+scripts/                 validate, build-preview, update-schema
+tests/                   Rule and colour tests (node:test)
+schemas/dtcg/            Official DTCG 2025.10 JSON Schema, vendored
+docs/                    Guidelines
 ```
 
 ## Guidelines
@@ -76,10 +135,7 @@ docs/                Guidelines
 
 ## Roadmap
 
-- Semantic tokens: content, background and elevation, border, status colours.
-- Light and dark modes: one set of semantic tokens per mode, checked to declare the same names.
-- Contrast checks for every semantic text and background pair, in both modes.
-- Typography, corner, shadow and motion tokens.
+Typography, corner, shadow and motion tokens, each when an app needs it.
 
 ## Versions
 

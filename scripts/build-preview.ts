@@ -1,11 +1,13 @@
 /**
- * Builds `dist/index.html`: every colour primitive as a swatch, with its hex, its OKLCH value and
- * its contrast against black and white text. Generated from the token files, so it is never stale.
+ * Builds `dist/index.html`: every semantic token in light and dark mode, on the page background of
+ * its mode, with the primitive it points to; then every colour primitive as a swatch, with its
+ * hex, its OKLCH value and its contrast against black and white text. Tokens only, no component:
+ * those belong to the apps. Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrast, formatRatio, grade, isColorValue, toColor, type ColorValue } from '../src/color.ts';
-import { flatten, indexTokens, loadTokenFiles, type Token } from '../src/tokens.ts';
+import { flatten, indexTokens, loadTokenFiles, MODES, resolve, scopes, type Mode, type Token } from '../src/tokens.ts';
 
 type ColorToken = Token & { value: ColorValue };
 
@@ -14,7 +16,8 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
   version: string;
 };
 
-const files = loadTokenFiles(root).filter((file) => file.layer === 'primitives');
+const allFiles = loadTokenFiles(root);
+const files = allFiles.filter((file) => file.layer === 'primitives');
 const index = indexTokens(files);
 
 function color(path: string): ColorValue {
@@ -93,13 +96,106 @@ const sections = [...groups]
   .map(([title, group]) => {
     const id = `group-${title.replaceAll(' ', '-')}`;
     return `<section aria-labelledby="${id}">
-  <h2 id="${id}">${escape(title)}</h2>
+  <h3 id="${id}">${escape(title)}</h3>
   ${group.description ? `<p>${escape(group.description)}</p>` : ''}
   <ul class="grid" role="list">${group.tokens.map(swatch).join('\n')}</ul>
   ${notes(group.tokens)}
 </section>`;
   })
   .join('\n');
+
+// Semantic tokens, one index per mode.
+const modeIndexes = new Map<Mode, Map<string, Token>>(
+  scopes(allFiles).flatMap((scope) => (scope.mode ? [[scope.mode, indexTokens(scope.files)] as const] : [])),
+);
+const semanticTokens = allFiles.filter((file) => file.mode === MODES[0]).flatMap(flatten);
+
+const PAGE_TOKEN = 'background.page';
+const ACCENT_TOKEN = 'background.accent';
+
+/** The final colour of a semantic token in one mode, and the primitive it points to. */
+function inMode(mode: Mode, path: string): { value: ColorValue; hex: string; primitive: string } {
+  const modeIndex = modeIndexes.get(mode);
+  const token = modeIndex?.get(path);
+  if (!modeIndex || !token) throw new Error(`The preview needs ${path} in ${mode} mode`);
+  const target = resolve(modeIndex, token);
+  if (!isColorValue(target.value)) throw new Error(`${path} does not resolve to a colour`);
+  return { value: target.value, hex: escape(target.value.hex ?? ''), primitive: escape(name(target)) };
+}
+
+const against = (mode: Mode, path: string, ground: string) =>
+  `${formatRatio(contrast(inMode(mode, path).value, inMode(mode, ground).value))}:1`;
+
+/** A token as a flat colour; text also as two letters, borders also as a line. */
+function specimen(mode: Mode, path: string): string {
+  const { hex, primitive } = inMode(mode, path);
+  // A colour identical to the page would vanish: a dashed edge marks where it is.
+  const edge = primitive === inMode(mode, PAGE_TOKEN).primitive ? ' same' : '';
+  if (path.startsWith('background.')) return `<div class="specimen${edge}" style="background:${hex}"></div>`;
+  if (path === 'content.on-accent') {
+    const ground = inMode(mode, ACCENT_TOKEN).hex;
+    return `<div class="specimen on-accent" style="background:${ground}"><span class="block" style="background:${hex}"></span><span class="letters" style="color:${hex}">Aa</span></div>`;
+  }
+  const block = `<span class="block${edge}" style="background:${hex}"></span>`;
+  if (path.startsWith('content.')) {
+    return `<div class="specimen">${block}<span class="letters" style="color:${hex}">Aa</span></div>`;
+  }
+  const weight = path.startsWith('border.focus') ? 2 : 1;
+  return `<div class="specimen">${block}<span class="line" style="height:${weight}px;background:${hex}"></span></div>`;
+}
+
+/** The contrast a token promises, when it promises one. */
+function promise(mode: Mode, path: string): string {
+  if (path === 'content.on-accent') return `${against(mode, path, ACCENT_TOKEN)} on gold`;
+  if (path.startsWith('content.') || path === 'border.strong') return `${against(mode, path, PAGE_TOKEN)} on page`;
+  if (path === 'border.focus') return `${against(mode, path, 'border.focus-inner')} on inner`;
+  if (path === 'border.focus-inner') return `${against(mode, path, 'border.focus')} on focus`;
+  return '';
+}
+
+function tokenCell(mode: Mode, path: string): string {
+  const { hex, primitive } = inMode(mode, path);
+  const ratio = promise(mode, path);
+  return `<td class="${mode}"><div class="cell">${specimen(mode, path)}<div class="value"><span>${primitive}</span><br>${hex}${ratio && `<br>${ratio}`}</div></div></td>`;
+}
+
+const families = [...new Set(semanticTokens.map((token) => token.path.split('.')[0] ?? ''))];
+
+const familyTables = families
+  .map(
+    (family) => `<h3 id="semantic-${escape(family)}">${escape(family)}</h3>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="semantic-${escape(family)}"><table class="tokens">
+    <thead><tr><th scope="col">Token</th>${MODES.map((mode) => `<th scope="col" class="${mode}">${mode === 'light' ? 'Light' : 'Dark'}</th>`).join('')}</tr></thead>
+    <tbody>
+${semanticTokens
+  .filter((token) => token.path.startsWith(`${family}.`))
+  .map(
+    (token) =>
+      `      <tr><th scope="row"><span class="token">${escape(token.path)}</span>${escape(token.description ?? '')}</th>${MODES.map((mode) => tokenCell(mode, token.path)).join('')}</tr>`,
+  )
+  .join('\n')}
+    </tbody>
+  </table></div>`,
+  )
+  .join('\n  ');
+
+const semanticSection =
+  semanticTokens.length === 0
+    ? ''
+    : `<section aria-labelledby="semantic">
+  <h2 id="semantic" class="part">Semantic tokens</h2>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode, and <code>content.on-accent</code> on the gold.</p>
+  ${familyTables}
+</section>
+<h2 class="part">Colour primitives</h2>`;
+
+const modeColors = MODES.map((mode) => {
+  if (semanticTokens.length === 0) return '';
+  const value = (path: string) => inMode(mode, path).hex;
+  return `  .tokens .${mode} { background: ${value(PAGE_TOKEN)}; color: ${value('content.primary')}; }
+  .tokens .${mode} .value { color: ${value('content.secondary')}; }
+  .tokens .${mode} .value span { color: ${value('content.primary')}; }`;
+}).join('\n');
 
 const hex = (path: string) => escape(color(path).hex ?? '');
 
@@ -108,7 +204,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colour primitives · Osakard Studio foundation</title>
+<title>Colour tokens · Osakard Studio foundation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -142,9 +238,42 @@ const html = `<!doctype html>
   .hex { font-size: 13px; font-weight: 600; text-align: right; }
   .oklch { display: flex; gap: 10px; font: 11px/1.4 ui-monospace, Menlo, monospace; }
   .ratio { font-size: 11px; font-weight: 600; text-align: right; }
+  h2.part { font-size: 36px; margin-top: 72px; }
+  header + section h2.part { margin-top: 48px; }
+  h3 { font: 600 24px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 40px 0 12px; }
+  .scroll { overflow-x: auto; }
+  .scroll:focus-visible { outline: 2px solid ${hex('color.yellow.300')}; outline-offset: 2px; box-shadow: 0 0 0 2px ${hex('color.gray.950')}; }
+  .tokens { width: 100%; min-width: 960px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  .tokens th { text-align: left; font-weight: 400; }
+  .tokens thead th { width: 35%; padding: 14px 24px; font-weight: 600; }
+  .tokens thead th:first-child { width: 30%; padding-left: 0; }
+  .tokens tbody th { padding: 8px 32px 8px 0; border-top: 1px solid var(--border); color: var(--muted); }
+  .tokens .token { display: block; font-size: 16px; font-weight: 600; color: var(--black); }
+  .tokens td { padding: 4px 24px; }
+${modeColors}
+  .cell { display: flex; align-items: center; gap: 20px; }
+  .specimen { flex: 1 1 0; height: 80px; display: flex; align-items: center; gap: 20px; }
+  .specimen.on-accent { padding: 0 12px; }
+  .same { outline: 1px dashed var(--outline); outline-offset: -1px; }
+  .block { flex: none; width: 56px; height: 56px; }
+  .letters { font: 600 48px/1 'Barlow Condensed', sans-serif; }
+  .line { flex: 1 1 0; }
+  .value { flex: none; width: 136px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
   .notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .notes li { display: grid; grid-template-columns: 10ch 1fr; gap: 8px; }
   .notes code { font-weight: 600; }
+  @media (max-width: 719px) {
+    body { padding: 32px 16px; }
+    .tokens { min-width: 0; }
+    .tokens tr { display: grid; grid-template-columns: 1fr 1fr; }
+    .tokens tr > :first-child { grid-column: 1 / -1; }
+    .tokens thead th, .tokens thead th:first-child { width: auto; }
+    .tokens tbody th { padding: 16px 0 12px; }
+    .tokens td, .tokens thead th:not(:first-child) { padding: 12px; }
+    .cell { flex-direction: column; align-items: stretch; gap: 8px; }
+    .specimen { flex: none; }
+    .value { width: auto; }
+  }
   @media (min-width: 720px) {
     .grid { grid-template-columns: repeat(6, 1fr); }
     .swatch { min-height: 148px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
@@ -160,10 +289,11 @@ const html = `<!doctype html>
 <body>
 <main>
 <header>
-  <h1>Colour primitives</h1>
-  <p>Osakard Studio design system foundation, version ${escape(version)}. Raw values only: apps reach them through semantic tokens. Each swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
-  <p class="meta">Generated from <code>tokens/primitives/</code>.</p>
+  <h1>Colour tokens</h1>
+  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the colour primitives, raw values that apps reach only through semantic tokens. Each primitive swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
+  <p class="meta">Generated from <code>tokens/</code>.</p>
 </header>
+${semanticSection}
 ${sections}
 </main>
 </body>

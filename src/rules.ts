@@ -1,8 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { Ajv, type ErrorObject, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
-import { AUTHORING_SPACE, inSrgbGamut, isColorValue, lightness, toHex } from './color.ts';
-import { flatten, indexTokens, isObject, isReference, resolveChain, type TokenFile } from './tokens.ts';
+import { AUTHORING_SPACE, contrast, formatRatio, inSrgbGamut, isColorValue, lightness, toHex } from './color.ts';
+import {
+  flatten,
+  indexTokens,
+  isObject,
+  isReference,
+  MODES,
+  resolve,
+  resolveChain,
+  scopes,
+  type Mode,
+  type ResolverFile,
+  type Token,
+  type TokenFile,
+} from './tokens.ts';
 
 /** One problem found in the token files. */
 export interface Issue {
@@ -115,24 +128,30 @@ export function checkTypes(files: TokenFile[]): Issue[] {
   );
 }
 
-/** A token path is declared once, across every file. */
+/**
+ * A token path is declared once in each mode: across the primitive files, and between them and
+ * the semantic files of a mode. Light and dark declare the same paths, which is the point.
+ */
 export function checkDuplicates(files: TokenFile[]): Issue[] {
-  const first = new Map<string, string>();
   const issues: Issue[] = [];
-  for (const file of files) {
-    for (const token of flatten(file)) {
-      const earlier = first.get(token.path);
-      if (earlier === undefined) first.set(token.path, token.file);
-      else {
-        issues.push({
-          rule: 'duplicate',
-          file: token.file,
-          path: token.path,
-          message: `is already declared in ${earlier}`,
-        });
+  scopes(files).forEach((scope, i) => {
+    const first = new Map<string, string>();
+    for (const file of scope.files) {
+      for (const token of flatten(file)) {
+        const earlier = first.get(token.path);
+        if (earlier === undefined) first.set(token.path, token.file);
+        // A clash between primitives shows in every mode: report it once.
+        else if (token.mode !== undefined || i === 0) {
+          issues.push({
+            rule: 'duplicate',
+            file: token.file,
+            path: token.path,
+            message: `is already declared in ${earlier}`,
+          });
+        }
       }
     }
-  }
+  });
   return issues;
 }
 
@@ -164,9 +183,10 @@ export function checkNames(files: TokenFile[]): Issue[] {
  * ends on a primitive of the same type. References resolve, without cycles.
  */
 export function checkLayers(files: TokenFile[]): Issue[] {
-  const index = indexTokens(files);
+  const indexes = new Map(scopes(files).map((scope) => [scope.mode, indexTokens(scope.files)]));
   const issues: Issue[] = [];
   for (const file of files) {
+    const index = indexes.get(file.mode) ?? indexTokens(files.filter((f) => f.layer === 'primitives'));
     for (const token of flatten(file)) {
       const at = { file: token.file, path: token.path };
       if (token.layer === 'primitives' && isReference(token.value)) {
@@ -289,17 +309,215 @@ export function checkScales(files: TokenFile[]): Issue[] {
   return issues;
 }
 
+/**
+ * Light and dark declare the same semantic tokens, with the same types, so a component never
+ * meets a token that exists in one mode only.
+ */
+export function checkModes(files: TokenFile[]): Issue[] {
+  const semantic = files.filter((file) => file.mode !== undefined);
+  if (semantic.length === 0) return [];
+  const byMode = new Map<Mode, Map<string, Token>>(
+    MODES.map((mode) => [
+      mode,
+      new Map(
+        semantic
+          .filter((f) => f.mode === mode)
+          .flatMap(flatten)
+          .map((t) => [t.path, t]),
+      ),
+    ]),
+  );
+  const issues: Issue[] = [];
+  for (const mode of MODES) {
+    const tokens = byMode.get(mode) ?? new Map<string, Token>();
+    if (tokens.size === 0) {
+      issues.push({ rule: 'modes', file: `tokens/semantic/${mode}/`, message: `declares no semantic token` });
+      continue;
+    }
+    for (const other of MODES) {
+      if (other === mode) continue;
+      const others = byMode.get(other) ?? new Map<string, Token>();
+      if (others.size === 0) continue;
+      for (const token of tokens.values()) {
+        const twin = others.get(token.path);
+        const at = { file: token.file, path: token.path };
+        if (!twin) issues.push({ rule: 'modes', ...at, message: `is declared in ${mode} mode, not in ${other}` });
+        else if (mode === MODES[0] && twin.type !== token.type) {
+          issues.push({
+            rule: 'modes',
+            ...at,
+            message: `is a ${token.type} token in ${mode}, a ${twin.type} token in ${other}`,
+          });
+        }
+      }
+    }
+  }
+  return issues;
+}
+
+/** WCAG 2.1 minimums: 4.5:1 for text (1.4.3), 3:1 for borders that carry meaning (1.4.11). */
+const TEXT = 4.5;
+const NON_TEXT = 3;
+/**
+ * The two bands of the focus ring, against each other (WCAG technique C40). At 9:1 apart, one of
+ * them always reaches 3:1 on a solid background, whatever its colour.
+ */
+const FOCUS_BANDS = 9;
+/** The neutral fills that text and meaningful borders sit on. */
+const NEUTRALS = ['background.page', 'background.surface', 'background.surface-highlighted'];
+const ACCENTS = ['background.accent', 'background.accent-hover', 'background.accent-pressed'];
+const STATUSES = ['success', 'warning', 'danger', 'info'];
+
+/** A semantic token, the one it must stand out from, and the minimum contrast. */
+export interface ContrastPair {
+  foreground: string;
+  background: string;
+  minimum: number;
+}
+
+/**
+ * Every pairing the semantic tokens promise. A pair is checked in every mode, as soon as both of
+ * its tokens exist.
+ */
+export const CONTRAST_PAIRS: ContrastPair[] = [
+  ...['content.primary', 'content.secondary', ...STATUSES.map((s) => `content.${s}`)].flatMap((foreground) =>
+    NEUTRALS.map((background) => ({ foreground, background, minimum: TEXT })),
+  ),
+  ...ACCENTS.map((background) => ({ foreground: 'content.on-accent', background, minimum: TEXT })),
+  ...STATUSES.flatMap((s) => [
+    { foreground: `content.${s}`, background: `background.${s}`, minimum: TEXT },
+    { foreground: 'content.primary', background: `background.${s}`, minimum: TEXT },
+  ]),
+  ...NEUTRALS.map((background) => ({ foreground: 'border.strong', background, minimum: NON_TEXT })),
+  { foreground: 'border.focus', background: 'border.focus-inner', minimum: FOCUS_BANDS },
+];
+
+/** The contrast of a pair in one mode, or undefined when a token is missing or does not resolve. */
+export function pairContrast(index: Map<string, Token>, pair: ContrastPair): number | undefined {
+  const foreground = index.get(pair.foreground);
+  const background = index.get(pair.background);
+  if (!foreground || !background) return undefined;
+  try {
+    const a = resolve(index, foreground).value;
+    const b = resolve(index, background).value;
+    return isColorValue(a) && isColorValue(b) ? contrast(a, b) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Every pair of CONTRAST_PAIRS reaches its minimum, in every mode. */
+export function checkContrast(files: TokenFile[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const scope of scopes(files)) {
+    if (scope.mode === undefined) continue;
+    const index = indexTokens(scope.files);
+    for (const pair of CONTRAST_PAIRS) {
+      const ratio = pairContrast(index, pair);
+      if (ratio === undefined || ratio >= pair.minimum) continue;
+      const token = index.get(pair.foreground) as Token;
+      issues.push({
+        rule: 'contrast',
+        file: token.file,
+        path: pair.foreground,
+        message: `on ${pair.background} gives ${formatRatio(ratio)}:1 in ${scope.mode} mode, below ${pair.minimum}:1`,
+      });
+    }
+  }
+  return issues;
+}
+
+/** The `$ref` targets of a list of sources, or undefined when the list is malformed. */
+function refs(sources: unknown): string[] | undefined {
+  if (!Array.isArray(sources)) return undefined;
+  const targets = sources.map((source) => (isObject(source) ? source['$ref'] : undefined));
+  return targets.every((target) => typeof target === 'string') ? (targets as string[]).sort() : undefined;
+}
+
+const sameList = (a: string[] | undefined, b: string[]) => a !== undefined && a.join('\n') === b.join('\n');
+
+/**
+ * The resolver document matches the token files: version 2025.10, one `primitives` set listing
+ * every primitive file, one `mode` modifier whose contexts list the files of each mode, light by
+ * default, and the primitives resolved first.
+ */
+export function checkResolver(files: TokenFile[], resolver: ResolverFile | undefined): Issue[] {
+  if (files.every((file) => file.mode === undefined)) return [];
+  if (!resolver)
+    return [{ rule: 'resolver', file: 'tokens/', message: 'has semantic tokens but no resolver document' }];
+  const at = { rule: 'resolver', file: resolver.path };
+  const json = resolver.json;
+  const issues: Issue[] = [];
+  const local = (file: TokenFile) => file.path.replace(/^tokens\//, '');
+  if (json['version'] !== '2025.10') issues.push({ ...at, path: 'version', message: 'must be "2025.10"' });
+
+  const sets = isObject(json['sets']) ? json['sets'] : {};
+  const primitives = isObject(sets['primitives']) ? sets['primitives'] : {};
+  const expectedPrimitives = files
+    .filter((f) => f.layer === 'primitives')
+    .map(local)
+    .sort();
+  if (Object.keys(sets).join() !== 'primitives' || !sameList(refs(primitives['sources']), expectedPrimitives)) {
+    issues.push({
+      ...at,
+      path: 'sets',
+      message: `must hold one set, primitives, with sources ${expectedPrimitives.join(', ')}`,
+    });
+  }
+
+  const modifiers = isObject(json['modifiers']) ? json['modifiers'] : {};
+  const mode = isObject(modifiers['mode']) ? modifiers['mode'] : {};
+  const contexts = isObject(mode['contexts']) ? mode['contexts'] : {};
+  if (Object.keys(modifiers).join() !== 'mode' || Object.keys(contexts).sort().join() !== [...MODES].sort().join()) {
+    issues.push({
+      ...at,
+      path: 'modifiers',
+      message: `must hold one modifier, mode, with the contexts ${MODES.join(' and ')}`,
+    });
+  } else {
+    for (const name of MODES) {
+      const expected = files
+        .filter((f) => f.mode === name)
+        .map(local)
+        .sort();
+      if (!sameList(refs(contexts[name]), expected)) {
+        issues.push({
+          ...at,
+          path: `modifiers.mode.contexts.${name}`,
+          message: `must list ${expected.join(', ') || 'the files of that mode'}`,
+        });
+      }
+    }
+    if (mode['default'] !== MODES[0]) {
+      issues.push({ ...at, path: 'modifiers.mode.default', message: `must be "${MODES[0]}"` });
+    }
+  }
+
+  if (
+    JSON.stringify(json['resolutionOrder']) !==
+    JSON.stringify([{ $ref: '#/sets/primitives' }, { $ref: '#/modifiers/mode' }])
+  ) {
+    issues.push({ ...at, path: 'resolutionOrder', message: 'must resolve #/sets/primitives, then #/modifiers/mode' });
+  }
+  return issues;
+}
+
 /** All rules, in the order they are reported. An empty token set is an issue too. */
-export function validate(files: TokenFile[]): Issue[] {
+export function validate(files: TokenFile[], resolver?: ResolverFile): Issue[] {
   if (files.length === 0) return [{ rule: 'files', file: 'tokens/', message: 'no token file found' }];
   return [
-    checkSchema,
-    checkUnsupported,
-    checkTypes,
-    checkDuplicates,
-    checkNames,
-    checkLayers,
-    checkColors,
-    checkScales,
-  ].flatMap((rule) => rule(files));
+    ...[
+      checkSchema,
+      checkUnsupported,
+      checkTypes,
+      checkDuplicates,
+      checkNames,
+      checkLayers,
+      checkColors,
+      checkScales,
+      checkModes,
+      checkContrast,
+    ].flatMap((rule) => rule(files)),
+    ...checkResolver(files, resolver),
+  ];
 }

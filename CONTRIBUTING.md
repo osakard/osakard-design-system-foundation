@@ -74,6 +74,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 1. In `CHANGELOG.md`, turn "Unreleased" into the version and its date: `## [0.0.2] - 2027-01-15`,
    then add a new empty `## [Unreleased]` above it. At the end of the file, point `[Unreleased]` to
    `compare/v0.0.2...HEAD` and add `[0.0.2]: <repository URL>/releases/tag/v0.0.2`.
-2. Set the same version in `package.json`.
+2. Set the same version in `package.json` and in the example of
+   [docs/consuming.md](docs/consuming.md#how-an-app-gets-a-version).
 3. Commit `Release 0.0.2`, then tag it: `git tag v0.0.2`.
 4. Push the commit and the tag. Apps pick the new tag up through their own workflow.

@@ -2,22 +2,25 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   checkColors,
+  checkContrast,
   checkDuplicates,
   checkLayers,
+  checkModes,
   checkNames,
+  checkResolver,
   checkScales,
   checkSchema,
   checkTypes,
   checkUnsupported,
   type Issue,
 } from '../src/rules.ts';
-import { file, grayScale, oklch } from './helpers.ts';
+import { file, grayScale, oklch, semanticFile } from './helpers.ts';
 
 const primitives = file('primitives', {
   color: { $type: 'color', black: oklch(0, 0, 'none', '#000000'), gray: grayScale() },
 });
 
-const semantic = (json: Record<string, unknown>) => file('semantic', json, 'tokens/semantic/test.tokens.json');
+const semantic = (json: Record<string, unknown>) => semanticFile('light', json);
 
 const messages = (issues: Issue[]) => issues.map((issue) => `${issue.path ?? ''}: ${issue.message}`);
 
@@ -84,6 +87,35 @@ describe('duplicates', () => {
       'tokens/primitives/b.tokens.json',
     );
     assert.deepEqual(messages(checkDuplicates([primitives, other])), [
+      'color.black: is already declared in tokens/primitives/test.tokens.json',
+    ]);
+  });
+
+  test('lets light and dark declare the same path, once each', () => {
+    const role = (target: string) => ({ content: { $type: 'color', primary: { $value: target } } });
+    const light = semanticFile('light', role('{color.black}'));
+    const dark = semanticFile('dark', role('{color.gray.50}'));
+    assert.deepEqual(checkDuplicates([primitives, light, dark]), []);
+    const again = semanticFile('light', role('{color.black}'), 'again');
+    assert.deepEqual(messages(checkDuplicates([primitives, light, dark, again])), [
+      'content.primary: is already declared in tokens/semantic/light/test.tokens.json',
+    ]);
+  });
+
+  test('reports a clash between primitives once, not once per mode', () => {
+    const other = file(
+      'primitives',
+      { color: { $type: 'color', black: oklch(0, 0, 'none', '#000000') } },
+      'tokens/primitives/b.tokens.json',
+    );
+    const light = semanticFile('light', { content: { $type: 'color', primary: { $value: '{color.black}' } } });
+    const dark = semanticFile('dark', { content: { $type: 'color', primary: { $value: '{color.black}' } } });
+    assert.equal(checkDuplicates([primitives, other, light, dark]).length, 1);
+  });
+
+  test('rejects a semantic token named like a primitive', () => {
+    const clash = semanticFile('light', { color: { $type: 'color', black: { $value: '{color.gray.50}' } } });
+    assert.deepEqual(messages(checkDuplicates([primitives, clash])), [
       'color.black: is already declared in tokens/primitives/test.tokens.json',
     ]);
   });
@@ -240,5 +272,153 @@ describe('scales', () => {
     gray['600'] = oklch(0.6, 0, 'none', '#7f7f7f');
     const issues = checkScales([file('primitives', { color: { $type: 'color', gray } })]);
     assert.deepEqual(messages(issues), ['color.gray.600: is not darker than color.gray.500']);
+  });
+});
+
+/** A semantic file of one mode, holding the given colour roles. */
+const roles = (mode: 'light' | 'dark', values: Record<string, Record<string, string>>) =>
+  semanticFile(
+    mode,
+    Object.fromEntries(
+      Object.entries(values).map(([family, tokens]) => [
+        family,
+        {
+          $type: 'color',
+          ...Object.fromEntries(Object.entries(tokens).map(([role, target]) => [role, { $value: target }])),
+        },
+      ]),
+    ),
+  );
+
+describe('modes', () => {
+  test('accepts light and dark declaring the same tokens', () => {
+    const light = roles('light', { content: { primary: '{color.black}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.50}' } });
+    assert.deepEqual(checkModes([primitives, light, dark]), []);
+  });
+
+  test('has nothing to check before any semantic token exists', () => {
+    assert.deepEqual(checkModes([primitives]), []);
+  });
+
+  test('rejects a token declared in one mode only, either way', () => {
+    const light = roles('light', { content: { primary: '{color.black}', secondary: '{color.gray.600}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.50}' }, border: { focus: '{color.gray.500}' } });
+    assert.deepEqual(messages(checkModes([primitives, light, dark])), [
+      'content.secondary: is declared in light mode, not in dark',
+      'border.focus: is declared in dark mode, not in light',
+    ]);
+  });
+
+  test('rejects a mode without any token', () => {
+    const light = roles('light', { content: { primary: '{color.black}' } });
+    assert.deepEqual(checkModes([primitives, light]), [
+      { rule: 'modes', file: 'tokens/semantic/dark/', message: 'declares no semantic token' },
+    ]);
+  });
+
+  test('rejects a token whose type differs between modes', () => {
+    const light = roles('light', { content: { primary: '{color.black}' } });
+    const dark = semanticFile('dark', { content: { primary: { $type: 'dimension', $value: '{color.black}' } } });
+    assert.deepEqual(messages(checkModes([primitives, light, dark])), [
+      'content.primary: is a color token in light, a dimension token in dark',
+    ]);
+  });
+});
+
+describe('contrast', () => {
+  test('accepts pairs that reach their minimum in every mode', () => {
+    const light = roles('light', { content: { primary: '{color.gray.950}' }, background: { page: '{color.gray.50}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.50}' }, background: { page: '{color.gray.950}' } });
+    assert.deepEqual(checkContrast([primitives, light, dark]), []);
+  });
+
+  test('names the pair, the ratio and the mode that fails', () => {
+    const light = roles('light', { content: { primary: '{color.gray.950}' }, background: { page: '{color.gray.50}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.600}' }, background: { page: '{color.gray.950}' } });
+    assert.deepEqual(messages(checkContrast([primitives, light, dark])), [
+      'content.primary: on background.page gives 2.6:1 in dark mode, below 4.5:1',
+    ]);
+  });
+
+  test('holds borders that carry meaning to 3:1, not 4.5:1', () => {
+    const mode = (name: 'light' | 'dark') =>
+      roles(name, { border: { strong: '{color.gray.500}' }, background: { page: '{color.gray.50}' } });
+    assert.deepEqual(checkContrast([primitives, mode('light'), mode('dark')]), []);
+    const faint = (name: 'light' | 'dark') =>
+      roles(name, { border: { strong: '{color.gray.300}' }, background: { page: '{color.gray.50}' } });
+    assert.equal(checkContrast([primitives, faint('light'), faint('dark')]).length, 2);
+  });
+
+  test('holds the two bands of the focus ring to 9:1', () => {
+    const ring = (name: 'light' | 'dark', inner: string) =>
+      roles(name, { border: { focus: '{color.gray.50}', 'focus-inner': inner } });
+    const dark = ring('dark', '{color.gray.950}');
+    assert.deepEqual(checkContrast([primitives, ring('light', '{color.gray.950}'), dark]), []);
+    assert.deepEqual(messages(checkContrast([primitives, ring('light', '{color.gray.600}'), dark])), [
+      'border.focus: on border.focus-inner gives 7.0:1 in light mode, below 9:1',
+    ]);
+  });
+
+  test('skips a pair when one of its tokens is missing', () => {
+    const light = roles('light', { content: { primary: '{color.gray.400}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.400}' } });
+    assert.deepEqual(checkContrast([primitives, light, dark]), []);
+  });
+});
+
+describe('resolver', () => {
+  const light = roles('light', { content: { primary: '{color.black}' } });
+  const dark = roles('dark', { content: { primary: '{color.gray.50}' } });
+  const valid = () => ({
+    version: '2025.10',
+    sets: { primitives: { sources: [{ $ref: 'primitives/test.tokens.json' }] } },
+    modifiers: {
+      mode: {
+        contexts: {
+          light: [{ $ref: 'semantic/light/test.tokens.json' }],
+          dark: [{ $ref: 'semantic/dark/test.tokens.json' }],
+        },
+        default: 'light',
+      },
+    },
+    resolutionOrder: [{ $ref: '#/sets/primitives' }, { $ref: '#/modifiers/mode' }],
+  });
+  const resolver = (json: Record<string, unknown>) => ({ path: 'tokens/osakard.resolver.json', json });
+
+  test('accepts a resolver that matches the token files', () => {
+    assert.deepEqual(checkResolver([primitives, light, dark], resolver(valid())), []);
+  });
+
+  test('is not needed before any semantic token exists', () => {
+    assert.deepEqual(checkResolver([primitives], undefined), []);
+  });
+
+  test('is required once semantic tokens exist', () => {
+    assert.deepEqual(messages(checkResolver([primitives, light, dark], undefined)), [
+      ': has semantic tokens but no resolver document',
+    ]);
+  });
+
+  test('rejects a wrong version, a missing file, a wrong default and a wrong order', () => {
+    const json = valid();
+    json.version = '2025-11-01';
+    json.modifiers.mode.contexts.dark = [];
+    json.modifiers.mode.default = 'dark';
+    json.resolutionOrder.reverse();
+    assert.deepEqual(
+      checkResolver([primitives, light, dark], resolver(json)).map((issue) => issue.path),
+      ['version', 'modifiers.mode.contexts.dark', 'modifiers.mode.default', 'resolutionOrder'],
+    );
+  });
+
+  test('rejects a set or a modifier it does not expect', () => {
+    const json: Record<string, unknown> = valid();
+    json['sets'] = { ...(json['sets'] as object), extra: { sources: [] } };
+    json['modifiers'] = { ...(json['modifiers'] as object), density: { contexts: {} } };
+    assert.deepEqual(
+      checkResolver([primitives, light, dark], resolver(json)).map((issue) => issue.path),
+      ['sets', 'modifiers'],
+    );
   });
 });

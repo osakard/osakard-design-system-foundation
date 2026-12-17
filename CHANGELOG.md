@@ -7,6 +7,17 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Semantic colour tokens in light and dark modes: `background`, `content` and `border`, with hover
+  and pressed states and a two-band focus ring.
+- A resolver document, `tokens/osakard.resolver.json`, that says which files make up each mode.
+- Validation that both modes declare the same tokens, that every pair meant to be used together
+  reaches its contrast minimum in both modes, and that the resolver matches the token files.
+- Every semantic token in the preview, in both modes, on the page background of its mode.
+- Every token listed in the README, with a test that keeps the lists in line with the token files.
+- Guidelines for semantic names, states and focus.
+
 ## [0.0.1] - 2026-12-12
 
 First release.

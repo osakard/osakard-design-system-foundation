@@ -1,0 +1,99 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "background": {
+    "$type": "color",
+    "$description": "Fills, from the page to the accent, with their hover and pressed states.",
+    "page": {
+      "$value": "{color.gray.950}",
+      "$description": "Background of the whole screen."
+    },
+    "surface": {
+      "$value": "{color.gray.900}",
+      "$description": "Cards, sheets and panels on the page."
+    },
+    "surface-highlighted": {
+      "$value": "{color.gray.800}",
+      "$description": "A tappable row, card or secondary button on background.surface, while hovered or pressed."
+    },
+    "accent": {
+      "$value": "{color.yellow.300}",
+      "$description": "OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent."
+    },
+    "accent-hover": {
+      "$value": "{color.yellow.400}",
+      "$description": "The gold call to action under a pointer. Takes content.on-accent."
+    },
+    "accent-pressed": {
+      "$value": "{color.yellow.500}",
+      "$description": "The gold call to action while pressed. Takes content.on-accent."
+    },
+    "success": {
+      "$value": "{color.green.950}",
+      "$description": "Subtle fill of a message about success."
+    },
+    "warning": {
+      "$value": "{color.orange.950}",
+      "$description": "Subtle fill of a message about a warning."
+    },
+    "danger": {
+      "$value": "{color.red.950}",
+      "$description": "Subtle fill of a message about danger or an error."
+    },
+    "info": {
+      "$value": "{color.lilac.950}",
+      "$description": "Subtle fill of a message about information."
+    }
+  },
+  "content": {
+    "$type": "color",
+    "$description": "Text and icons.",
+    "primary": {
+      "$value": "{color.gray.50}",
+      "$description": "Main text and icons."
+    },
+    "secondary": {
+      "$value": "{color.gray.400}",
+      "$description": "Supporting text and icons: captions, hints, metadata."
+    },
+    "on-accent": {
+      "$value": "{color.gray.950}",
+      "$description": "Text and icons on background.accent and its hover and pressed states."
+    },
+    "success": {
+      "$value": "{color.green.400}",
+      "$description": "Text and icons that report a success."
+    },
+    "warning": {
+      "$value": "{color.orange.400}",
+      "$description": "Text and icons that warn."
+    },
+    "danger": {
+      "$value": "{color.red.400}",
+      "$description": "Text and icons for an error or a destructive action."
+    },
+    "info": {
+      "$value": "{color.lilac.300}",
+      "$description": "Text and icons that inform, and links."
+    }
+  },
+  "border": {
+    "$type": "color",
+    "$description": "Borders, dividers and the focus ring.",
+    "default": {
+      "$value": "{color.gray.800}",
+      "$description": "Decorative borders and dividers."
+    },
+    "strong": {
+      "$value": "{color.gray.500}",
+      "$description": "Borders that carry meaning, such as the edge of a field: 3:1 at least."
+    },
+    "focus": {
+      "$value": "{color.yellow.300}",
+      "$description": "Keyboard focus ring: the outer, gold band. Always drawn with border.focus-inner."
+    },
+    "focus-inner": {
+      "$value": "{color.gray.950}",
+      "$description": "Keyboard focus ring: the inner, dark band, between the control and the gold. It keeps the ring visible on a light surface and around a gold button."
+    }
+  }
+}

@@ -10,8 +10,8 @@
 
 1. Put the token in `tokens/primitives/` (raw values) or `tokens/semantic/` (references), in a
    file named `<topic>.tokens.json`, in the group it belongs to. The validator reads every
-   `*.tokens.json` file in these two folders, takes the layer from the folder, and refuses anything
-   else there. Every token has a `$type`, its own or one set on a parent group.
+   `*.tokens.json` file in these folders, takes the layer and the mode from the folder, and refuses
+   anything else there. Every token has a `$type`, its own or one set on a parent group.
 2. Write a colour in OKLCH with its hex fallback, as the
    [DTCG Color Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-color-20251028/) defines it:
 
@@ -35,26 +35,36 @@
    ```json
    "content": {
      "$type": "color",
-     "primary": { "$value": "{color.black}" }
+     "primary": { "$value": "{color.gray.950}" }
    }
    ```
 
+   Declare it in both modes, `tokens/semantic/light/` and `tokens/semantic/dark/`, under the same
+   name. A new file is also listed in `tokens/osakard.resolver.json`. Text, a fill that carries text
+   or a border that carries meaning also needs its pairs in `CONTRAST_PAIRS`, in `src/rules.ts`:
+   only the pairs listed there are checked.
+
 3. Add a `$description` when the token needs one: where a primitive comes from, what a semantic
    token is for.
-4. Run `npm run check`, then `npm run preview` and open `dist/index.html` to see the result.
-5. Add a line to `CHANGELOG.md` under "Unreleased".
-6. Open a pull request.
+4. Run `npm run check`, then open `dist/index.html`, which it builds, to see the result.
+5. Add the token to the tables of the [README](../README.md) and, for a semantic token, of
+   [naming](naming.md#semantic-paths): `npm test` fails until they match the token files.
+6. Add a line to `CHANGELOG.md` under "Unreleased".
+7. Open a pull request.
 
 ## What the validator checks
 
-| Rule          | Checks                                                                                                                     |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `files`       | `tokens/` holds only the two layer folders and `*.tokens.json` files of valid JSON, at least one                           |
-| `schema`      | The file matches the official DTCG 2025.10 JSON Schema                                                                     |
-| `unsupported` | No `$extends` group and no `$ref` reference: this repository uses neither yet                                              |
-| `type`        | Every token has a `$type`, its own or inherited from a group                                                               |
-| `duplicate`   | A token path is declared once, across every file                                                                           |
-| `naming`      | Kebab-case names and scale steps                                                                                           |
-| `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type |
-| `color`       | Every colour is a DTCG colour object in OKLCH, in the sRGB gamut, with an exact 6-digit hex fallback                       |
-| `scale`       | Every scale has its eleven steps, each darker than the one before                                                          |
+| Rule          | Checks                                                                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `files`       | `tokens/` holds only the resolver document, the two layer folders, one folder per mode under `semantic/`, and `*.tokens.json` files of valid JSON, at least one |
+| `schema`      | The file matches the official DTCG 2025.10 JSON Schema                                                                                                          |
+| `unsupported` | No `$extends` group and no `$ref` reference: this repository uses neither yet                                                                                   |
+| `type`        | Every token has a `$type`, its own or inherited from a group                                                                                                    |
+| `duplicate`   | A token path is declared once in each mode, across every file                                                                                                   |
+| `naming`      | Kebab-case names and scale steps                                                                                                                                |
+| `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type                                      |
+| `color`       | Every colour is a DTCG colour object in OKLCH, in the sRGB gamut, with an exact 6-digit hex fallback                                                            |
+| `scale`       | Every scale has its eleven steps, each darker than the one before                                                                                               |
+| `modes`       | Light and dark declare the same semantic tokens, with the same types                                                                                            |
+| `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` reaches its minimum, in both modes                                                                            |
+| `resolver`    | `osakard.resolver.json` lists every token file, with light as the default mode                                                                                  |

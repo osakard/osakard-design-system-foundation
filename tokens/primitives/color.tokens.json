@@ -9,7 +9,7 @@
         "components": [0, 0, "none"],
         "hex": "#000000"
       },
-      "$description": "Pure black, the OSAKARD text colour."
+      "$description": "Pure black."
     },
     "white": {
       "$value": {

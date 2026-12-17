@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Osakard Studio foundation",
+  "version": "2025.10",
+  "description": "The primitives, then the semantic tokens of the selected mode.",
+  "sets": {
+    "primitives": {
+      "description": "Raw values.",
+      "sources": [
+        {
+          "$ref": "primitives/color.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "mode": {
+      "description": "Light or dark mode: the same semantic tokens, pointing to other primitives.",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "semantic/light/color.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "semantic/dark/color.tokens.json"
+          }
+        ]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitives"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    }
+  ]
+}

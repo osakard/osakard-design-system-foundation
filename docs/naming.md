@@ -12,6 +12,20 @@ rules marked **checked**.
 - Primitives are named after what they are: a hue and a step (`color.lilac.500`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
   after their colour (`content.black`).
+- A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
+  under it: `background.accent` already holds a value.
+
+## Semantic paths
+
+`<family>.<role>`, the same in light and dark modes.
+
+| Family       | Holds                                | Roles                                                                                                                        |
+| ------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `accent`, `accent-hover`, `accent-pressed`, `success`, `warning`, `danger`, `info` |
+| `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `success`, `warning`, `danger`, `info`                                                  |
+| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                  |
+
+The [README](../README.md#semantic-colours) says what each one is for and the primitive it points to.
 
 ## Primitive paths
 

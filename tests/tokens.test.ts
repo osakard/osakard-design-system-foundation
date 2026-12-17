@@ -9,6 +9,7 @@ import {
   flatten,
   indexTokens,
   isReference,
+  loadResolver,
   loadTokenFiles,
   resolve,
   resolveChain,
@@ -31,9 +32,10 @@ const black = JSON.stringify({ color: { $type: 'color', black: oklch(0, 0, 'none
 
 describe('repository tokens', () => {
   test('pass every rule', () => {
-    const files = loadTokenFiles(fileURLToPath(new URL('..', import.meta.url)));
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const files = loadTokenFiles(root);
     assert.ok(files.length > 0, 'no token file found');
-    assert.deepEqual(validate(files), []);
+    assert.deepEqual(validate(files, loadResolver(root)), []);
   });
 });
 
@@ -46,12 +48,29 @@ describe('loadTokenFiles', () => {
       }),
     );
     assert.deepEqual(
-      files.map((f) => [f.path, f.layer]),
+      files.map((f) => [f.path, f.layer, f.mode]),
       [
-        ['tokens/primitives/color.tokens.json', 'primitives'],
-        ['tokens/semantic/light/content.tokens.json', 'semantic'],
+        ['tokens/primitives/color.tokens.json', 'primitives', undefined],
+        ['tokens/semantic/light/content.tokens.json', 'semantic', 'light'],
       ],
     );
+  });
+
+  test('refuses a semantic file outside a mode folder', () => {
+    for (const path of ['tokens/semantic/content.tokens.json', 'tokens/semantic/dim/content.tokens.json']) {
+      const root = repo({ [path]: JSON.stringify({}) });
+      assert.throws(() => loadTokenFiles(root), { name: 'TokenLoadError', message: /not in a mode folder/ });
+    }
+  });
+
+  test('reads the resolver document next to the layer folders', () => {
+    const root = repo({
+      'tokens/primitives/color.tokens.json': black,
+      'tokens/osakard.resolver.json': '{"version":"2025.10"}',
+    });
+    assert.equal(loadTokenFiles(root).length, 1);
+    assert.deepEqual(loadResolver(root), { path: 'tokens/osakard.resolver.json', json: { version: '2025.10' } });
+    assert.equal(loadResolver(repo({ 'tokens/primitives/color.tokens.json': black })), undefined);
   });
 
   test('returns nothing when there is no tokens folder, and validate reports it', () => {
@@ -62,7 +81,7 @@ describe('loadTokenFiles', () => {
 
   test('refuses a folder that is not a layer', () => {
     const root = repo({ 'tokens/primitive/color.tokens.json': black });
-    assert.throws(() => loadTokenFiles(root), { name: 'TokenLoadError', message: /not a layer folder/ });
+    assert.throws(() => loadTokenFiles(root), { name: 'TokenLoadError', message: /neither a layer folder/ });
   });
 
   test('refuses a file without the token extension', () => {
