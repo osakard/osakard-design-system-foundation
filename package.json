@@ -1,6 +1,6 @@
 {
   "name": "osakard-design-system-foundation",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "Platform-agnostic design tokens shared by every Osakard Studio app.",
   "license": "MIT",

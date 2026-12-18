@@ -139,7 +139,7 @@ Typography, corner, shadow and motion tokens, each when an app needs it.
 
 ## Versions
 
-Releases are git tags (`v0.0.1`). The [changelog](CHANGELOG.md) lists every change, and
+Releases are git tags (`v0.1.0`). The [changelog](CHANGELOG.md) lists every change, and
 [docs/consuming.md](docs/consuming.md#versions) says what makes a version major, minor or patch.
 
 ## License

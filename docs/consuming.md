@@ -4,14 +4,14 @@ The foundation ships JSON only. Each app turns it into its own platform code.
 
 ## How an app gets a version
 
-1. **Pick a version.** Every release is a git tag, `v0.0.1` for example.
+1. **Pick a version.** Every release is a git tag, `v0.1.0` for example.
 2. **Fetch the tokens at that tag.** In an app's GitHub workflow:
 
    ```yaml
    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
      with:
        repository: ${{ github.repository_owner }}/osakard-design-system-foundation
-       ref: v0.0.1
+       ref: v0.1.0
        path: foundation
        sparse-checkout: tokens
    ```
@@ -29,7 +29,7 @@ The foundation ships JSON only. Each app turns it into its own platform code.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).
-  The resolver and the semantic tokens come after `v0.0.1`, which holds the primitives only.
+  The resolver and the semantic tokens start at `v0.1.0`; `v0.0.1` holds the primitives only.
 - `$type` is usually set on a group and inherited by every token below it.
 - A semantic token's `$value` is a curly-brace reference (`{color.gray.950}`): follow it, possibly
   through other semantic tokens, to a primitive.

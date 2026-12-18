@@ -7,6 +7,8 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-18
+
 ### Added
 
 - Semantic colour tokens in light and dark modes: `background`, `content` and `border`, with hover
@@ -33,5 +35,6 @@ First release.
 - Guidelines: naming, adding a token, using the foundation in an app, colour usage.
 - Security policy, issue templates and pull request template.
 
-[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.1.0
 [0.0.1]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.0.1
