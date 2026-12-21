@@ -277,7 +277,7 @@ describe('shadows', () => {
   test('accepts an array of layers, a single layer and a negative spread', () => {
     const issues = checkShadows([
       shadows({
-        high: { $value: [layer(0.16, 0, 12, 24, -4), layer(0.1, 0, 4, 8, -2)] },
+        200: { $value: [layer(0.16, 0, 12, 24, -4), layer(0.1, 0, 4, 8, -2)] },
         inner: { $value: { ...layer(0.1, 0, 1, 2, 0), inset: true } },
       }),
     ]);
@@ -285,14 +285,14 @@ describe('shadows', () => {
   });
 
   test('leaves a semantic reference to the layers rule', () => {
-    const roles = semantic({ elevation: { $type: 'shadow', low: { $value: '{shadow.low}' } } });
+    const roles = semantic({ shadow: { $type: 'shadow', low: { $value: '{shadow.100}' } } });
     assert.deepEqual(checkShadows([roles]), []);
   });
 
   test('holds the colour of each layer to the rules of a colour token', () => {
     const issues = checkShadows([
       shadows({
-        low: {
+        100: {
           $value: [
             { ...layer(0.1, 0, 1, 3, 0), color: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#000000' } },
             { ...layer(0.06, 0, 1, 2, 0), color: '{color.black}' },
@@ -303,17 +303,17 @@ describe('shadows', () => {
       }),
     ]);
     assert.deepEqual(messages(issues), [
-      'shadow.low: layer 1: color is written in srgb; colours are written in oklch',
-      'shadow.low: layer 2: color is not a DTCG colour object (colorSpace, three components, optional alpha and hex)',
-      'shadow.low: layer 3: color has an alpha of 1.2; alpha goes from 0 to 1',
-      'shadow.low: layer 4: color has no hex fallback (expected #000000)',
+      'shadow.100: layer 1: color is written in srgb; colours are written in oklch',
+      'shadow.100: layer 2: color is not a DTCG colour object (colorSpace, three components, optional alpha and hex)',
+      'shadow.100: layer 3: color has an alpha of 1.2; alpha goes from 0 to 1',
+      'shadow.100: layer 4: color has no hex fallback (expected #000000)',
     ]);
   });
 
   test('rejects a dimension that is not in px, malformed, or a negative blur', () => {
     const issues = checkShadows([
       shadows({
-        low: {
+        100: {
           $value: [
             { ...layer(0.1, 0, 1, 3, 0), offsetY: { value: 0.1, unit: 'rem' } },
             { ...layer(0.1, 0, 1, 3, 0), spread: 2 },
@@ -323,9 +323,9 @@ describe('shadows', () => {
       }),
     ]);
     assert.deepEqual(messages(issues), [
-      'shadow.low: layer 1: offsetY is in rem; shadows are written in px',
-      'shadow.low: layer 2: spread is not a DTCG dimension (a number value and a unit)',
-      'shadow.low: layer 3: blur is -3px; a blur is never negative',
+      'shadow.100: layer 1: offsetY is in rem; shadows are written in px',
+      'shadow.100: layer 2: spread is not a DTCG dimension (a number value and a unit)',
+      'shadow.100: layer 3: blur is -3px; a blur is never negative',
     ]);
   });
 
@@ -333,7 +333,7 @@ describe('shadows', () => {
     const issues = checkShadows([
       shadows({
         none: { $value: [] },
-        ref: { $value: ['{shadow.low}'] },
+        ref: { $value: ['{shadow.100}'] },
         odd: { $value: { ...layer(0.1, 0, 1, 3, 0), opacity: 0.5, inset: 'yes' } },
       }),
     ]);

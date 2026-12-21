@@ -84,19 +84,19 @@ ring are checked for contrast in both modes on every pull request (WCAG 2.1 AA).
 [Colour usage](docs/color-usage.md) covers the states, the focus ring, destructive actions and the
 scrim.
 
-## Elevation
+## Semantic shadows
 
 The shadow that lifts an element above the page. A raised element is `background.surface` plus its
-elevation. The light and dark columns give the shadow primitive each token points to.
+shadow. The light and dark columns give the shadow primitive each token points to.
 
-| Token            | Light         | Dark                 | Use                                                       |
-| ---------------- | ------------- | -------------------- | --------------------------------------------------------- |
-| `elevation.low`  | `shadow.low`  | `shadow.low-strong`  | Slightly raised: a hovered card, a menu, a sticky header. |
-| `elevation.high` | `shadow.high` | `shadow.high-strong` | Far above the page: a modal, a sheet.                     |
+| Token         | Light        | Dark         | Use                                                       |
+| ------------- | ------------ | ------------ | --------------------------------------------------------- |
+| `shadow.low`  | `shadow.100` | `shadow.300` | Slightly raised: a hovered card, a menu, a sticky header. |
+| `shadow.high` | `shadow.200` | `shadow.400` | Far above the page: a modal, a sheet.                     |
 
 In dark mode the surface is lighter than the page and the shadow stronger: a faint shadow does not
 show on `gray.950`, so the lighter surface and the stronger shadow lift the element together.
-[Colour usage](docs/color-usage.md#elevation) says when to use each level.
+[Colour usage](docs/color-usage.md#shadows) says when to use each size.
 
 ## Colour primitives
 
@@ -123,16 +123,17 @@ Anchors: `gray.50` and `gray.200`, `yellow.300` (the OSAKARD gold), `orange.500`
 
 ## Shadow primitives
 
-Two levels, low and high. Each has a version for light mode and a stronger one for dark mode, with
-the same geometry. A shadow is a list of layers drawn together; each layer below gives its x and y
-offsets, blur and spread in px, then its colour and opacity.
+Four steps, numbered from the smallest and faintest to the largest and strongest: `shadow.100` and
+`shadow.200` are a small and a large shadow for light mode, `shadow.300` and `shadow.400` the same
+shadows with darker layers for dark mode. A shadow is a list of layers drawn together; each layer
+below gives its x and y offsets, blur and spread in px, then its colour and opacity.
 
-| Token                | Layers                                       | Description                                                                                      |
-| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `shadow.low`         | `0 1 3 0` black 10%, `0 1 2 0` black 6%      | Low elevation, close to the page, for light mode.                                                |
-| `shadow.high`        | `0 12 24 -4` black 16%, `0 4 8 -2` black 10% | High elevation, far above the page, for light mode.                                              |
-| `shadow.low-strong`  | `0 1 3 0` black 40%, `0 1 2 0` black 30%     | The geometry of shadow.low, darker, for dark mode: a faint shadow does not show on a dark page.  |
-| `shadow.high-strong` | `0 12 24 -4` black 50%, `0 4 8 -2` black 40% | The geometry of shadow.high, darker, for dark mode: a faint shadow does not show on a dark page. |
+| Token        | Layers                                       | Description                                                                                                              |
+| ------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `shadow.100` | `0 1 3 0` black 10%, `0 1 2 0` black 6%      | A small, faint shadow, close to the page, for light mode.                                                                |
+| `shadow.200` | `0 12 24 -4` black 16%, `0 4 8 -2` black 10% | A large, faint shadow, far above the page, for light mode.                                                               |
+| `shadow.300` | `0 1 3 0` black 40%, `0 1 2 0` black 30%     | A small, strong shadow: shadow.100 with darker layers, for dark mode, since a faint shadow does not show on a dark page. |
+| `shadow.400` | `0 12 24 -4` black 50%, `0 4 8 -2` black 40% | A large, strong shadow: shadow.200 with darker layers, for dark mode, since a faint shadow does not show on a dark page. |
 
 `npm run preview` builds the [preview](https://osakard.github.io/osakard-design-system-foundation/)
 into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on every push to `main`.

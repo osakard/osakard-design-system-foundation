@@ -34,7 +34,7 @@
    and its dimensions in px:
 
    ```json
-   "low": {
+   "100": {
      "$value": [
        {
          "color": { "colorSpace": "oklch", "components": [0, 0, "none"], "alpha": 0.1, "hex": "#000000" },

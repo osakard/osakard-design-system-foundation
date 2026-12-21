@@ -25,7 +25,7 @@
             "$ref": "semantic/light/color.tokens.json"
           },
           {
-            "$ref": "semantic/light/elevation.tokens.json"
+            "$ref": "semantic/light/shadow.tokens.json"
           }
         ],
         "dark": [
@@ -33,7 +33,7 @@
             "$ref": "semantic/dark/color.tokens.json"
           },
           {
-            "$ref": "semantic/dark/elevation.tokens.json"
+            "$ref": "semantic/dark/shadow.tokens.json"
           }
         ]
       },

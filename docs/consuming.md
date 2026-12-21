@@ -40,7 +40,7 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).
   The resolver and the semantic tokens start at `v0.1.0`; `v0.0.1` holds the primitives only.
 - `$type` is usually set on a group and inherited by every token below it.
-- A semantic token's `$value` is a curly-brace reference (`{color.gray.950}`, `{shadow.low}`):
+- A semantic token's `$value` is a curly-brace reference (`{color.gray.950}`, `{shadow.100}`):
   follow it, possibly through other semantic tokens, to a primitive.
 - Each file's `$schema` names the official DTCG 2025.10 schema, so an editor or validator can check
   it.

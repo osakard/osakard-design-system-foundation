@@ -115,7 +115,7 @@ describe('token lists', () => {
       primitive(dark.get(token.path)),
       token.description,
     ]);
-    const listed = ['Semantic colours', 'Elevation']
+    const listed = ['Semantic colours', 'Semantic shadows']
       .flatMap((heading) => rows(under(readme, heading)))
       .filter(([first]) => first?.includes('.'));
     assert.deepEqual(listed, expected);

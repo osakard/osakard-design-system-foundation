@@ -286,7 +286,7 @@ const semanticSection =
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each elevation lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour.</p>
   ${familyTables}
 </section>
 <h2 class="part">Colour primitives</h2>`;

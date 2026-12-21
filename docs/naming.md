@@ -9,8 +9,8 @@ rules marked **checked**.
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
 - Names are in English.
 - A name never carries a value (`gold-ffde59`), a platform (`ios-`, `css-`) or a unit (`-px`).
-- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a level
-  (`shadow.low`).
+- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a step
+  (`shadow.100`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
   after their colour (`content.black`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
@@ -25,13 +25,13 @@ rules marked **checked**.
 | `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
 | `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
 | `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
-| `elevation`  | Shadows that lift an element         | `low`, `high`                                                                                                                                                                                    |
+| `shadow`     | Shadows that lift an element         | `low`, `high`                                                                                                                                                                                    |
 
 The README says what each one is for and the primitive it points to:
-[colours](../README.md#semantic-colours) and [elevation](../README.md#elevation).
+[colours](../README.md#semantic-colours) and [shadows](../README.md#semantic-shadows).
 
-`elevation` has two levels, named after how far the element rises: `low` for an element slightly
-raised over what it covers, `high` for one far above the page.
+`shadow` has two sizes, named after how far the element rises: `low` for an element slightly raised
+over what it covers, `high` for one far above the page.
 
 ## Primitive paths
 
@@ -47,8 +47,12 @@ raised over what it covers, `high` for one far above the page.
 | `green`  | 50 to 950          |
 | `lilac`  | 50 to 950          |
 
-`shadow.<level>`, and `shadow.<level>-strong` for the same shadow with darker layers, which dark
-mode uses: `shadow.low`, `shadow.low-strong`, `shadow.high` and `shadow.high-strong`.
+`shadow.<step>`, from the smallest and faintest to the largest and strongest: `shadow.100` and
+`shadow.200` for light mode, `shadow.300` and `shadow.400`, the same shadows with darker layers, for
+dark mode.
+
+Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
+size (`shadow.low`) is a semantic token.
 
 ## Why steps from 50 to 950
 
@@ -65,14 +69,6 @@ deletes, removes or cancels for good, a filled call to action with its hover and
 `danger` is a status: a message about danger or an error, with its subtle fill and its text. A
 Delete button takes `background.destructive`; a message that warns of what it deletes takes
 `background.danger`.
-
-## Why "-strong"
-
-A shadow on a dark page needs much more opacity to show: at the opacity that suits light mode, it
-disappears on `gray.950`. So each level has a second primitive with the same geometry and darker
-layers. The suffix names what it is, a stronger shadow, not where it is used (`shadow.low-dark`):
-a primitive never names a mode. Choosing the shadow of each mode is the job of the semantic layer,
-where `elevation.low` points to `shadow.low` in light mode and to `shadow.low-strong` in dark mode.
 
 ## Why lilac
 
