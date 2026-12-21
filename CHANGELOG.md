@@ -38,6 +38,14 @@ Every notable change of the foundation. The format follows
 - Padding, spacing, corners and their primitives in the README and in the preview, with tests that
   keep the README and the naming guide in line with the token files.
 - Guidelines for space, radius and size names, and for reading a dimension in an app.
+- Stroke primitives on the same 4 px rule as space and radius: `stroke.25` (1 px) and `stroke.50`
+  (2 px). The `dimension` rule checks that each stroke step holds its value.
+- Semantic border widths, named by weight: `border-width.thin`, for fields, cards and dividers, and
+  `border-width.thick`, for each band of the focus ring and a selected element, pointing to the
+  same primitives in light and dark modes. `border` stays the root of border colours.
+- Border widths and stroke primitives in the README and in the preview, with tests that keep the
+  README and the naming guide in line with the token files, and guidelines for their names. The
+  focus ring guidelines name `border-width.thick` for the width of each band.
 
 ## [0.1.0] - 2026-12-18
 

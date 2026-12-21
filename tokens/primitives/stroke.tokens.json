@@ -1,0 +1,19 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "stroke": {
+    "$type": "dimension",
+    "$description": "Stroke width scale, on the same rule as space and radius. Step 100 is 4 px, and step N is N / 100 × 4 px: stroke.25 is 1 px.",
+    "25": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "50": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  }
+}

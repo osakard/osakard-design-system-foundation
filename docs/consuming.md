@@ -28,7 +28,7 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   sRGB value. The hue is `"none"` for black, white and grays. A translucent colour, such as
   `color.black-translucent`, adds `alpha`, from 0 to 1: its `hex` stays opaque, so an app that reads
   `hex` applies the alpha itself.
-- A dimension, a space or a radius, is `{ "value": 16, "unit": "px" }`. A px is a CSS pixel on the
+- A dimension, a space, a radius or a stroke, is `{ "value": 16, "unit": "px" }`. A px is a CSS pixel on the
   web and a point on Apple platforms. On the web, an app may convert it to rem: 16 px is 1 rem at
   the default text size. The app's transformer does the conversion; the tokens stay in px.
 - A shadow (`$type: "shadow"`) is one layer, or an array of layers drawn together on the same
@@ -39,8 +39,9 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   dimensions in px, read as above. The spread can be negative, which pulls the shadow in under the
   element. Where a platform's shadow has no spread or blurs differently, the app's transformer
   adapts the values.
-- Padding, spacing and corner tokens point to the same primitive in both modes: only colours and
-  shadows change with the mode.
+- Padding, spacing, corner and border-width tokens point to the same primitive in both modes: only
+  colours and shadows change with the mode. A border reads two tokens: its colour from `border`, its
+  width from `border-width`.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).

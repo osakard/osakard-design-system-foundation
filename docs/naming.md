@@ -8,16 +8,17 @@ rules marked **checked**.
 - **Checked.** Every segment is lowercase kebab-case (`new-feature`) or a scale step (`300`),
   without a leading zero (`50`, not `050`).
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
-- **Checked.** A space or radius step holds its value: step 100 is 4 px, and step N is N / 100 × 4
-  px (`space.400` is 16 px).
+- **Checked.** A space, radius or stroke step holds its value: step 100 is 4 px, and step N is
+  N / 100 × 4 px (`space.400` is 16 px, `stroke.25` is 1 px).
 - Names are in English.
 - A name never carries a value (`gold-ffde59`, `space-16`), a platform (`ios-`, `css-`) or a unit
   (`-px`).
 - Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a scale and a
-  step (`space.400`, `radius.200`, `shadow.100`).
+  step (`space.400`, `radius.200`, `stroke.25`, `shadow.100`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
   after their colour (`content.black`). Padding, spacing and corners take a size as their role,
-  from `x-small` to `large`, plus `full` for a corner (`padding.medium`, `corner.full`).
+  from `x-small` to `large`, plus `full` for a corner (`padding.medium`, `corner.full`). Border
+  widths take a weight, `thin` or `thick` (`border-width.thin`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
   under it: `background.accent` already holds a value.
 
@@ -25,19 +26,21 @@ rules marked **checked**.
 
 `<family>.<role>`, the same in light and dark modes.
 
-| Family       | Holds                                | Roles                                                                                                                                                                                            |
-| ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
-| `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
-| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
-| `shadow`     | Shadows that lift an element         | `low`, `high`                                                                                                                                                                                    |
-| `padding`    | Space inside an element              | `small`, `medium`, `large`                                                                                                                                                                       |
-| `spacing`    | Space between elements               | `x-small`, `small`, `medium`, `large`                                                                                                                                                            |
-| `corner`     | Corner radius of an element          | `small`, `medium`, `large`, `full`                                                                                                                                                               |
+| Family         | Holds                                                    | Roles                                                                                                                                                                                            |
+| -------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `background`   | Fills                                                    | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
+| `content`      | Text and icons                                           | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
+| `border`       | Borders, dividers and the focus ring                     | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
+| `shadow`       | Shadows that lift an element                             | `low`, `high`                                                                                                                                                                                    |
+| `padding`      | Space inside an element                                  | `small`, `medium`, `large`                                                                                                                                                                       |
+| `spacing`      | Space between elements                                   | `x-small`, `small`, `medium`, `large`                                                                                                                                                            |
+| `corner`       | Corner radius of an element                              | `small`, `medium`, `large`, `full`                                                                                                                                                               |
+| `border-width` | Width of a border, a divider or a band of the focus ring | `thin`, `thick`                                                                                                                                                                                  |
 
 The README says what each one is for and the primitive it points to:
-[colours](../README.md#semantic-colours), [shadows](../README.md#semantic-shadows) and
-[spacing and corners](../README.md#spacing-and-corners).
+[colours](../README.md#semantic-colours), [shadows](../README.md#semantic-shadows),
+[spacing and corners](../README.md#spacing-and-corners) and
+[border widths](../README.md#border-widths).
 
 `shadow` has two sizes, named after how far the element rises: `low` for an element slightly raised
 over what it covers, `high` for one far above the page.
@@ -63,13 +66,14 @@ dark mode.
 Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
 size (`shadow.low`) is a semantic token.
 
-`space.<step>` and `radius.<step>`. Every step is a number, except `full`, the one named step of
-`radius`.
+`space.<step>`, `radius.<step>` and `stroke.<step>`. Every step is a number, except `full`, the one
+named step of `radius`.
 
 | Scale    | Steps                                                         |
 | -------- | ------------------------------------------------------------- |
 | `space`  | `0`, `100`, `200`, `300`, `400`, `600`, `800`, `1200`, `1600` |
 | `radius` | `100`, `200`, `400`, `full`                                   |
+| `stroke` | `25`, `50`                                                    |
 
 ## Why steps from 50 to 950
 
@@ -104,6 +108,24 @@ Primitives are numbered and semantic tokens are named by size, the way a colour 
   A corner is the radius of an element's corners.
 - **A name never carries its value.** `space.400` is a position on the scale, not 400 px nor 16 px,
   and `padding.medium` stays `padding.medium` whatever step it points to.
+
+## Why stroke and border-width
+
+The width of a line is a scale of its own, apart from `space`: a border is not the space around an
+element, and 1 px and 2 px do not belong on a spacing scale. It is named `stroke`, the word design
+tools use for the line drawn along the edge of a shape, so that it does not take the root `border`.
+
+`border` already holds the colours of borders (`border.default`, `border.focus`), and a colour and
+a width are two tokens a component reads side by side. The widths take their own root,
+`border-width`, the name CSS gives the same property: `border-width.thin` never meets
+`border.default` under one group, and `border.default` stays a colour.
+
+## Why thin and thick
+
+A border width is a weight, not a size: a component picks the line that fits its role, not one that
+grows with it. `thin` (1 px) draws the edge of a field or a card and a divider. `thick` (2 px) marks
+what needs to stand out: each band of the focus ring, the border of a selected element. Two weights
+cover these roles; a weight can point to another stroke step later without renaming it.
 
 ## Why lilac
 

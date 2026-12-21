@@ -187,15 +187,19 @@ describe('token lists', () => {
     assert.deepEqual(rows(under(readme, 'Shadow primitives')), expected);
   });
 
-  test('README.md lists every padding, spacing and corner token, with its primitive and its use', () => {
+  test('README.md lists every padding, spacing, corner and border-width token, with its primitive and its use', () => {
     const tokens = semantic('light').filter(isDimension);
     const expected = tokens.map((token) => [`\`${token.path}\``, primitive(token.value), token.description]);
-    assert.deepEqual(rows(under(readme, 'Spacing and corners')).sort(), expected.sort());
+    const listed = ['Spacing and corners', 'Border widths'].flatMap((heading) => rows(under(readme, heading)));
+    assert.deepEqual(listed.sort(), expected.sort());
   });
 
-  test('README.md lists every space and radius primitive, with its value', () => {
+  test('README.md lists every space, radius and stroke primitive, with its value', () => {
     const expected = dimensions.map((token) => [`\`${token.path}\``, size(token.value)]);
-    assert.deepEqual(rows(under(readme, 'Space and radius primitives')).sort(), expected.sort());
+    const listed = ['Space and radius primitives', 'Stroke primitives'].flatMap((heading) =>
+      rows(under(readme, heading)),
+    );
+    assert.deepEqual(listed.sort(), expected.sort());
   });
 
   test('docs/naming.md lists every semantic role', () => {
@@ -210,7 +214,7 @@ describe('token lists', () => {
     );
   });
 
-  test('docs/naming.md lists every space and radius step, and nothing else', () => {
+  test('docs/naming.md lists every space, radius and stroke step, and nothing else', () => {
     const listed = tableRows(under(naming, 'Primitive paths'), 'Scale').flatMap(([scale, steps]) =>
       [...(steps ?? '').matchAll(/`([^`]+)`/g)].map(([, step]) => `${scale?.replaceAll('`', '')}.${step}`),
     );

@@ -444,6 +444,19 @@ describe('dimensions', () => {
     ]);
   });
 
+  test('accepts stroke steps below 100 that hold their value', () => {
+    const issues = checkDimensions([file('primitives', { stroke: { $type: 'dimension', '25': px(1), '50': px(2) } })]);
+    assert.deepEqual(issues, []);
+  });
+
+  test('rejects a stroke step that does not hold its value', () => {
+    const issues = checkDimensions([file('primitives', { stroke: { $type: 'dimension', '25': px(2), '50': px(1) } })]);
+    assert.deepEqual(messages(issues), [
+      'stroke.25: is 2 px; step 25 is 25 / 100 × 4 px, so 1 px',
+      'stroke.50: is 1 px; step 50 is 50 / 100 × 4 px, so 2 px',
+    ]);
+  });
+
   test('checks the steps of a scale only, not the tokens of a nested group', () => {
     const issues = checkDimensions([file('primitives', { space: { $type: 'dimension', inset: { '100': px(10) } } })]);
     assert.deepEqual(issues, []);
