@@ -5,15 +5,15 @@
     "$description": "Space inside an element, between its edge and its content.",
     "small": {
       "$value": "{space.200}",
-      "$description": "Badges, chips and compact rows."
+      "$description": "All sides of badges, chips and compact rows; top and bottom of buttons and fields."
     },
     "medium": {
       "$value": "{space.400}",
-      "$description": "Buttons, fields and cards."
+      "$description": "All sides of cards; left and right of buttons and fields."
     },
     "large": {
       "$value": "{space.600}",
-      "$description": "Modals, sheets and the edges of a page."
+      "$description": "All sides of modals and sheets, and the edges of a page."
     }
   },
   "spacing": {

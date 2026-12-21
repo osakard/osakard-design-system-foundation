@@ -177,7 +177,7 @@ export function checkDuplicates(files: TokenFile[]): Issue[] {
   return issues;
 }
 
-/** Group and token names are kebab-case, or a scale step. */
+/** Group and token names are kebab-case, or a scale step without a leading zero. */
 export function checkNames(files: TokenFile[]): Issue[] {
   const issues: Issue[] = [];
   const walk = (node: Record<string, unknown>, path: string[], file: string) => {
@@ -191,6 +191,13 @@ export function checkNames(files: TokenFile[]): Issue[] {
           file,
           path: childPath.join('.'),
           message: `"${key}" is neither kebab-case nor a scale step`,
+        });
+      } else if (/^0\d/.test(key)) {
+        issues.push({
+          rule: 'naming',
+          file,
+          path: childPath.join('.'),
+          message: `"${key}" is a scale step with a leading zero: write ${String(Number(key))}`,
         });
       }
       if (isObject(child)) walk(child, childPath, file);
@@ -419,6 +426,9 @@ export function checkDimensions(files: TokenFile[]): Issue[] {
   return issues;
 }
 
+/** A token value as a message shows it: a reference as written, any other value as JSON. */
+const shown = (value: unknown) => (isReference(value) ? value : JSON.stringify(value));
+
 /**
  * Light and dark declare the same semantic tokens, with the same types, so a component never
  * meets a token that exists in one mode only. A colour or a shadow may point to another primitive
@@ -467,7 +477,7 @@ export function checkModes(files: TokenFile[]): Issue[] {
           issues.push({
             rule: 'modes',
             ...at,
-            message: `points to ${String(token.value)} in ${mode}, ${String(twin.value)} in ${other}; a dimension never changes with the mode`,
+            message: `points to ${shown(token.value)} in ${mode}, ${shown(twin.value)} in ${other}; a dimension never changes with the mode`,
           });
         }
       }

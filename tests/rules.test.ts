@@ -15,6 +15,7 @@ import {
   checkTypes,
   checkUnsupported,
   type Issue,
+  validate,
 } from '../src/rules.ts';
 import { file, grayScale, oklch, px, semanticFile } from './helpers.ts';
 
@@ -148,6 +149,16 @@ describe('naming', () => {
       issues.map((issue) => issue.path),
       ['color.darkGray', 'color.light_gray', 'color.Black'],
     );
+  });
+
+  test('rejects a scale step with a leading zero, but accepts 0', () => {
+    const issues = checkNames([
+      file('primitives', { space: { $type: 'dimension', '0': px(0), '050': px(2), '0400': px(16) } }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'space.050: "050" is a scale step with a leading zero: write 50',
+      'space.0400: "0400" is a scale step with a leading zero: write 400',
+    ]);
   });
 });
 
@@ -386,7 +397,7 @@ describe('dimensions', () => {
   test('accepts px values, and space and radius steps that hold their value', () => {
     const issues = checkDimensions([
       file('primitives', {
-        space: { $type: 'dimension', '0': px(0), '050': px(2), '100': px(4), '400': px(16), '1600': px(64) },
+        space: { $type: 'dimension', '0': px(0), '50': px(2), '100': px(4), '400': px(16), '1600': px(64) },
         radius: { $type: 'dimension', '100': px(4), '150': px(6), full: px(9999) },
         size: { $type: 'dimension', '100': px(40) },
       }),
@@ -406,11 +417,16 @@ describe('dimensions', () => {
 
   test('rejects a unit other than px, and a negative value', () => {
     const issues = checkDimensions([
-      file('primitives', { radius: { $type: 'dimension', '100': px(0.25, 'rem'), full: px(-8) } }),
+      file('primitives', {
+        radius: { $type: 'dimension', '100': px(0.25, 'rem'), full: px(-8) },
+        space: { $type: 'dimension', '100': px(-1), hairline: px(-0.5) },
+      }),
     ]);
     assert.deepEqual(messages(issues), [
       'radius.100: is in rem; dimensions are written in px',
       'radius.full: is -8 px; a dimension is never negative',
+      'space.100: is -1 px; a dimension is never negative',
+      'space.hairline: is -0.5 px; a dimension is never negative',
     ]);
   });
 
@@ -428,9 +444,26 @@ describe('dimensions', () => {
     ]);
   });
 
+  test('checks the steps of a scale only, not the tokens of a nested group', () => {
+    const issues = checkDimensions([file('primitives', { space: { $type: 'dimension', inset: { '100': px(10) } } })]);
+    assert.deepEqual(issues, []);
+  });
+
   test('leaves references to the layers rule', () => {
     const padding = semantic({ padding: { $type: 'dimension', small: { $value: '{space.200}' } } });
     assert.deepEqual(checkDimensions([padding]), []);
+  });
+
+  test('is reported by validate() for a primitive', () => {
+    const issues = validate([file('primitives', { space: { $type: 'dimension', '100': px(5) } })]);
+    assert.deepEqual(issues, [
+      {
+        rule: 'dimension',
+        file: 'tokens/primitives/test.tokens.json',
+        path: 'space.100',
+        message: 'is 5 px; step 100 is 100 / 100 × 4 px, so 4 px',
+      },
+    ]);
   });
 });
 
@@ -496,6 +529,14 @@ describe('modes', () => {
     const dark = semanticFile('dark', padding('400'));
     assert.deepEqual(messages(checkModes([light, dark])), [
       'padding.small: points to {space.200} in light, {space.400} in dark; a dimension never changes with the mode',
+    ]);
+  });
+
+  test('shows a raw value as JSON, not as [object Object]', () => {
+    const light = semanticFile('light', { padding: { $type: 'dimension', small: { $value: '{space.200}' } } });
+    const dark = semanticFile('dark', { padding: { $type: 'dimension', small: px(8) } });
+    assert.deepEqual(messages(checkModes([light, dark])), [
+      'padding.small: points to {space.200} in light, {"value":8,"unit":"px"} in dark; a dimension never changes with the mode',
     ]);
   });
 

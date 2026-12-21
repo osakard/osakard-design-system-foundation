@@ -33,7 +33,8 @@ Every notable change of the foundation. The format follows
 - Semantic tokens for space and corners, named by size: `padding` (inside an element), `spacing`
   (between elements) and `corner`, pointing to the same primitives in light and dark modes.
 - Validation that every dimension is in px and never negative, that each space and radius step
-  holds its value, and that a padding, spacing or corner token does not change with the mode.
+  holds its value, that a padding, spacing or corner token does not change with the mode, and that
+  no scale step starts with a zero (`50`, not `050`).
 - Padding, spacing, corners and their primitives in the README and in the preview, with tests that
   keep the README and the naming guide in line with the token files.
 - Guidelines for space, radius and size names, and for reading a dimension in an app.

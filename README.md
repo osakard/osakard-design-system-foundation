@@ -108,17 +108,19 @@ both modes. A value is in px, a CSS pixel on the web and a point on Apple platfo
 
 ### `padding`
 
-Space inside an element, between its edge and its content.
+Space inside an element, between its edge and its content. A padding token applies to all four
+sides or to one axis, and a component may combine two of them, one per axis: a button or a field
+takes `padding.small` top and bottom (8 px) and `padding.medium` left and right (16 px).
 
-| Token            | Points to   | Use                                     |
-| ---------------- | ----------- | --------------------------------------- |
-| `padding.small`  | `space.200` | Badges, chips and compact rows.         |
-| `padding.medium` | `space.400` | Buttons, fields and cards.              |
-| `padding.large`  | `space.600` | Modals, sheets and the edges of a page. |
+| Token            | Points to   | Use                                                                                |
+| ---------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `padding.small`  | `space.200` | All sides of badges, chips and compact rows; top and bottom of buttons and fields. |
+| `padding.medium` | `space.400` | All sides of cards; left and right of buttons and fields.                          |
+| `padding.large`  | `space.600` | All sides of modals and sheets, and the edges of a page.                           |
 
 ### `spacing`
 
-Space between elements.
+Space between elements. A margin between two elements is a spacing token.
 
 | Token             | Points to   | Use                                                   |
 | ----------------- | ----------- | ----------------------------------------------------- |
@@ -178,8 +180,9 @@ below gives its x and y offsets, blur and spread in px, then its colour and opac
 ## Space and radius primitives
 
 Two scales numbered like the colour steps: step 100 is 4 px, and step N is N / 100 × 4 px
-([why](docs/naming.md#why-numbered-primitives-and-named-sizes)). Margins, padding and gaps take
-`space`; corners take `radius`. `radius.full` is large enough to round any element fully.
+([why](docs/naming.md#why-numbered-primitives-and-named-sizes)). Padding and spacing tokens point
+to `space`, corner tokens to `radius`: apps read the semantic tokens, not these primitives. A margin
+between two elements is a spacing token. `radius.full` is large enough to round any element fully.
 
 | Token        | Value |
 | ------------ | ----- |
@@ -236,7 +239,8 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Typography and motion tokens, each when an app needs it.
+Typography and motion tokens, then border widths and sizes (controls, icons, touch targets), each
+when an app needs it.
 
 ## Versions
 

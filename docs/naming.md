@@ -5,7 +5,8 @@ rules marked **checked**.
 
 ## Rules
 
-- **Checked.** Every segment is lowercase kebab-case (`new-feature`) or a scale step (`300`).
+- **Checked.** Every segment is lowercase kebab-case (`new-feature`) or a scale step (`300`),
+  without a leading zero (`50`, not `050`).
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
 - **Checked.** A space or radius step holds its value: step 100 is 4 px, and step N is N / 100 × 4
   px (`space.400` is 16 px).
@@ -93,12 +94,14 @@ Primitives are numbered and semantic tokens are named by size, the way a colour 
 
 - **A primitive is a step of a scale.** Most layouts on the web and on Apple platforms are built on
   a 4 px grid, so step 100 is 4 px and step N is N / 100 × 4 px: `space.400` is 16 px, and the
-  validator checks it. Three digits leave room between steps, the way the colour steps do:
-  `space.050` (2 px) or `space.500` (20 px) can join the scale later without renaming a token.
+  validator checks it. Steps in hundreds leave room between them, the way the colour steps do:
+  `space.50` (2 px) or `space.500` (20 px) can join the scale later without renaming a token.
 - **A semantic token is what a component reads.** `small`, `medium` and `large` say how much space
   or rounding a component takes, and a size can point to another step later without renaming it.
-  Padding is the space inside an element, spacing the space between elements, and a corner the
-  radius of an element's corners.
+  Padding is the space inside an element: a padding token applies to all four sides or to one
+  axis, so a button takes `padding.small` top and bottom (8 px) and `padding.medium` left and right
+  (16 px). Spacing is the space between elements: a margin between two elements is a spacing token.
+  A corner is the radius of an element's corners.
 - **A name never carries its value.** `space.400` is a position on the scale, not 400 px nor 16 px,
   and `padding.medium` stays `padding.medium` whatever step it points to.
 
