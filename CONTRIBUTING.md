@@ -23,7 +23,7 @@ TypeScript runs directly on Node.js (type stripping): no build step.
 | `npm run typecheck`     | Type-checks with `tsc`                                    |
 | `npm run validate`      | Checks the token files against every rule                 |
 | `npm test`              | Runs the test suite                                       |
-| `npm run preview`       | Builds the colour preview in `dist/index.html`            |
+| `npm run preview`       | Builds the token preview in `dist/index.html`             |
 | `npm run format`        | Formats every file with Prettier                          |
 | `npm run schema:update` | Downloads the official DTCG schema again                  |
 

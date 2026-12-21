@@ -11,12 +11,12 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-It holds the colours today: primitives, and semantic tokens in light and dark modes. Typography,
+It holds colours and shadows: primitives, and semantic tokens in light and dark modes. Typography,
 shape and motion come next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
-tokens in both modes, then every primitive with its OKLCH value and its text contrast, or its
-opacity when it is translucent.
+tokens in both modes, then every colour primitive with its OKLCH value and its text contrast, or its
+opacity when it is translucent, and every shadow primitive on the surfaces of both modes.
 
 ## Principles
 
@@ -84,6 +84,20 @@ ring are checked for contrast in both modes on every pull request (WCAG 2.1 AA).
 [Colour usage](docs/color-usage.md) covers the states, the focus ring, destructive actions and the
 scrim.
 
+## Elevation
+
+The shadow that lifts an element above the page. A raised element is `background.surface` plus its
+elevation. The light and dark columns give the shadow primitive each token points to.
+
+| Token            | Light         | Dark                 | Use                                                       |
+| ---------------- | ------------- | -------------------- | --------------------------------------------------------- |
+| `elevation.low`  | `shadow.low`  | `shadow.low-strong`  | Slightly raised: a hovered card, a menu, a sticky header. |
+| `elevation.high` | `shadow.high` | `shadow.high-strong` | Far above the page: a modal, a sheet.                     |
+
+In dark mode the surface is lighter than the page and the shadow stronger: a faint shadow does not
+show on `gray.950`, so the lighter surface and the stronger shadow lift the element together.
+[Colour usage](docs/color-usage.md#elevation) says when to use each level.
+
 ## Colour primitives
 
 `color.black` is `#000000` and `color.white` is `#ffffff`. `color.black-translucent` is `#000000`
@@ -107,6 +121,19 @@ anchor:
 Anchors: `gray.50` and `gray.200`, `yellow.300` (the OSAKARD gold), `orange.500`, `red.500`,
 `green.500` and `lilac.500` (the OSAKARD lilac).
 
+## Shadow primitives
+
+Two levels, low and high. Each has a version for light mode and a stronger one for dark mode, with
+the same geometry. A shadow is a list of layers drawn together; each layer below gives its x and y
+offsets, blur and spread in px, then its colour and opacity.
+
+| Token                | Layers                                       | Description                                                                                      |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `shadow.low`         | `0 1 3 0` black 10%, `0 1 2 0` black 6%      | Low elevation, close to the page, for light mode.                                                |
+| `shadow.high`        | `0 12 24 -4` black 16%, `0 4 8 -2` black 10% | High elevation, far above the page, for light mode.                                              |
+| `shadow.low-strong`  | `0 1 3 0` black 40%, `0 1 2 0` black 30%     | The geometry of shadow.low, darker, for dark mode: a faint shadow does not show on a dark page.  |
+| `shadow.high-strong` | `0 12 24 -4` black 50%, `0 4 8 -2` black 40% | The geometry of shadow.high, darker, for dark mode: a faint shadow does not show on a dark page. |
+
 `npm run preview` builds the [preview](https://osakard.github.io/osakard-design-system-foundation/)
 into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on every push to `main`.
 
@@ -124,10 +151,10 @@ in [CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
 ```text
 tokens/
-  primitives/            Raw values (colour today)
+  primitives/            Raw values: colours and shadows
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
-src/                     Token loading, colour maths, validation rules
+src/                     Token loading, colour maths, shadow values, validation rules
 scripts/                 validate, build-preview, update-schema
 tests/                   Rule and colour tests (node:test)
 schemas/dtcg/            Official DTCG 2025.10 JSON Schema, vendored
@@ -143,7 +170,7 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Typography, corner, shadow and motion tokens, each when an app needs it.
+Typography, corner and motion tokens, each when an app needs it.
 
 ## Versions
 

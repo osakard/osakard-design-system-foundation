@@ -17,6 +17,17 @@ Every notable change of the foundation. The format follows
   whose contrast depends on what lies under it.
 - The scrim in the preview, over a pattern, and the new text tokens on the fill they are made for.
 - Guidelines for destructive actions and the scrim.
+- Shadow primitives in two levels, each in two layers of translucent black: `shadow.low` and
+  `shadow.high`, and `shadow.low-strong` and `shadow.high-strong`, with the same geometry and darker
+  layers for dark mode.
+- Semantic elevation tokens, `elevation.low` and `elevation.high`, pointing to the light shadows in
+  light mode and to the strong ones in dark mode.
+- A `shadow` rule: every colour in a shadow follows the colour rules, every dimension is in px, and
+  no blur is negative. The `color` rule also holds alpha between 0 and 1.
+- Elevation in the preview, on a surface card over the page of each mode, and the shadow primitives
+  in both modes.
+- Guidelines for elevation and for reading a shadow, and the elevation tokens and shadow primitives
+  listed in the README, with tests that keep the lists in line with the token files.
 
 ## [0.1.0] - 2026-12-18
 

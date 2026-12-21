@@ -9,6 +9,9 @@
       "sources": [
         {
           "$ref": "primitives/color.tokens.json"
+        },
+        {
+          "$ref": "primitives/shadow.tokens.json"
         }
       ]
     }
@@ -20,11 +23,17 @@
         "light": [
           {
             "$ref": "semantic/light/color.tokens.json"
+          },
+          {
+            "$ref": "semantic/light/elevation.tokens.json"
           }
         ],
         "dark": [
           {
             "$ref": "semantic/dark/color.tokens.json"
+          },
+          {
+            "$ref": "semantic/dark/elevation.tokens.json"
           }
         ]
       },

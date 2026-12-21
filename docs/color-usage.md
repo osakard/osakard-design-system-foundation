@@ -54,6 +54,22 @@ carries a word or an icon, never its colour alone.
 on it. Its contrast depends on what lies under it, so it has no contrast pair, and the modal above
 it keeps its own surface.
 
+## Elevation
+
+A raised element is `background.surface` plus its elevation: the surface fills it, the elevation is
+the shadow that lifts it above the page.
+
+| Token            | For                                                                     |
+| ---------------- | ----------------------------------------------------------------------- |
+| `elevation.low`  | An element slightly raised: a hovered card, a menu, a sticky header.    |
+| `elevation.high` | An element far above the page: a modal sheet or dialog, over the scrim. |
+
+In light mode the surface is white on a gray page, and a faint shadow is enough. In dark mode the
+surface is lighter than the page (`gray.900` on `gray.950`) and the shadow stronger, since a faint
+shadow does not show on a dark page: the lighter surface and the stronger shadow lift the element
+together. So an elevation always goes with `background.surface`, never on an element filled with
+the page colour.
+
 ## Focus
 
 The keyboard focus ring is two bands drawn outside the control, in this order:

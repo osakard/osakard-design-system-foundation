@@ -12,6 +12,7 @@ import {
   toHex,
   type ColorValue,
 } from './color.ts';
+import { DIMENSION_UNIT, isDimension, SHADOW_DIMENSIONS, SHADOW_PROPERTIES, shadowLayers } from './shadow.ts';
 import {
   flatten,
   indexTokens,
@@ -238,42 +239,86 @@ export function checkLayers(files: TokenFile[]): Issue[] {
 }
 
 /**
- * Every literal colour is a well-formed DTCG colour object, written in OKLCH, in the sRGB gamut,
- * with an exact 6-digit `hex` fallback. The official schema cannot check a value whose `$type` is
- * inherited from a group, hence the shape check here.
+ * What is wrong with a literal colour, or undefined when nothing is: it must be a well-formed DTCG
+ * colour object, written in OKLCH, with an alpha from 0 to 1, in the sRGB gamut, with an exact
+ * 6-digit `hex` fallback. Shared by colour tokens and the colours inside shadows.
+ */
+function colorProblem(value: unknown): string | undefined {
+  if (!isColorValue(value)) {
+    return 'is not a DTCG colour object (colorSpace, three components, optional alpha and hex)';
+  }
+  if (value.colorSpace !== AUTHORING_SPACE) {
+    return `is written in ${value.colorSpace}; colours are written in ${AUTHORING_SPACE}`;
+  }
+  if (value.alpha !== undefined && (value.alpha < 0 || value.alpha > 1)) {
+    return `has an alpha of ${value.alpha}; alpha goes from 0 to 1`;
+  }
+  if (!inSrgbGamut(value)) return 'is outside the sRGB gamut';
+  const expected = toHex(value);
+  if (value.hex === undefined) return `has no hex fallback (expected ${expected})`;
+  if (value.hex !== expected) return `hex fallback ${value.hex} does not match ${expected}`;
+  return undefined;
+}
+
+/**
+ * Every literal colour is a well-formed DTCG colour object, written in OKLCH, with an alpha from 0
+ * to 1, in the sRGB gamut, with an exact 6-digit `hex` fallback. The official schema cannot check a
+ * value whose `$type` is inherited from a group, hence the shape check here.
  */
 export function checkColors(files: TokenFile[]): Issue[] {
   const issues: Issue[] = [];
   for (const file of files) {
     for (const token of flatten(file)) {
       if (token.type !== 'color' || isReference(token.value)) continue;
-      const at = { file: token.file, path: token.path };
-      if (!isColorValue(token.value)) {
-        issues.push({
-          rule: 'color',
-          ...at,
-          message: 'is not a DTCG colour object (colorSpace, three components, optional alpha and hex)',
-        });
+      const message = colorProblem(token.value);
+      if (message) issues.push({ rule: 'color', file: token.file, path: token.path, message });
+    }
+  }
+  return issues;
+}
+
+/**
+ * Every literal shadow is one shadow object or a non-empty array of them. In each layer, the colour
+ * meets the rules of a colour token, every dimension is in px, and the blur is not negative; the
+ * spread may be, to pull the shadow in under the element. As for colours, the official schema
+ * cannot check a value whose `$type` is inherited from a group.
+ */
+export function checkShadows(files: TokenFile[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const file of files) {
+    for (const token of flatten(file)) {
+      if (token.type !== 'shadow' || isReference(token.value)) continue;
+      const report = (message: string) => issues.push({ rule: 'shadow', file: token.file, path: token.path, message });
+      const layers = shadowLayers(token.value);
+      if (layers.length === 0) {
+        report('has no layer: a shadow holds one shadow object or an array of them');
         continue;
       }
-      if (token.value.colorSpace !== AUTHORING_SPACE) {
-        issues.push({
-          rule: 'color',
-          ...at,
-          message: `is written in ${token.value.colorSpace}; colours are written in ${AUTHORING_SPACE}`,
-        });
-        continue;
-      }
-      if (!inSrgbGamut(token.value)) {
-        issues.push({ rule: 'color', ...at, message: 'is outside the sRGB gamut' });
-        continue;
-      }
-      const expected = toHex(token.value);
-      if (token.value.hex === undefined) {
-        issues.push({ rule: 'color', ...at, message: `has no hex fallback (expected ${expected})` });
-      } else if (token.value.hex !== expected) {
-        issues.push({ rule: 'color', ...at, message: `hex fallback ${token.value.hex} does not match ${expected}` });
-      }
+      layers.forEach((layer, i) => {
+        const where = Array.isArray(token.value) ? `layer ${i + 1}` : 'the shadow';
+        if (!isObject(layer)) {
+          report(`${where} is not a shadow object (color, offsetX, offsetY, blur, spread, optional inset)`);
+          return;
+        }
+        for (const key of Object.keys(layer).filter((key) => !SHADOW_PROPERTIES.includes(key))) {
+          report(`${where} has an unknown property, ${key}`);
+        }
+        const color = colorProblem(layer['color']);
+        if (color) report(`${where}: color ${color}`);
+        for (const key of SHADOW_DIMENSIONS) {
+          const dimension = layer[key];
+          if (!isDimension(dimension)) {
+            report(`${where}: ${key} is not a DTCG dimension (a number value and a unit)`);
+          } else if (dimension.unit !== DIMENSION_UNIT) {
+            report(`${where}: ${key} is in ${dimension.unit}; shadows are written in ${DIMENSION_UNIT}`);
+          } else if (key === 'blur' && dimension.value < 0) {
+            report(`${where}: blur is ${dimension.value}${DIMENSION_UNIT}; a blur is never negative`);
+          }
+        }
+        if (layer['inset'] !== undefined && typeof layer['inset'] !== 'boolean') {
+          report(`${where}: inset is neither true nor false`);
+        }
+      });
     }
   }
   return issues;
@@ -548,6 +593,7 @@ export function validate(files: TokenFile[], resolver?: ResolverFile): Issue[] {
       checkNames,
       checkLayers,
       checkColors,
+      checkShadows,
       checkScales,
       checkModes,
       checkContrast,
