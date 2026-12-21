@@ -62,7 +62,8 @@ dark mode.
 Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
 size (`shadow.low`) is a semantic token.
 
-`space.<step>` and `radius.<step>`, plus the single token `radius.full`.
+`space.<step>` and `radius.<step>`. Every step is a number, except `full`, the one named step of
+`radius`.
 
 | Scale    | Steps                                                         |
 | -------- | ------------------------------------------------------------- |

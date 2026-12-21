@@ -421,8 +421,8 @@ export function checkDimensions(files: TokenFile[]): Issue[] {
 
 /**
  * Light and dark declare the same semantic tokens, with the same types, so a component never
- * meets a token that exists in one mode only. Only colours change with the mode: a semantic token
- * of any other type, such as a padding or a corner, points to the same reference in both.
+ * meets a token that exists in one mode only. A colour or a shadow may point to another primitive
+ * in dark mode; a dimension, such as a padding or a corner, points to the same reference in both.
  */
 export function checkModes(files: TokenFile[]): Issue[] {
   const semantic = files.filter((file) => file.mode !== undefined);
@@ -461,13 +461,13 @@ export function checkModes(files: TokenFile[]): Issue[] {
           });
         } else if (
           mode === MODES[0] &&
-          token.type !== 'color' &&
+          token.type === 'dimension' &&
           JSON.stringify(twin.value) !== JSON.stringify(token.value)
         ) {
           issues.push({
             rule: 'modes',
             ...at,
-            message: `points to ${String(token.value)} in ${mode}, ${String(twin.value)} in ${other}; only colours change with the mode`,
+            message: `points to ${String(token.value)} in ${mode}, ${String(twin.value)} in ${other}; a dimension never changes with the mode`,
           });
         }
       }

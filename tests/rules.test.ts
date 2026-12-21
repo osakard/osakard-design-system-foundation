@@ -490,13 +490,20 @@ describe('modes', () => {
     assert.deepEqual(checkModes(files), []);
   });
 
-  test('rejects a token other than a colour that changes with the mode', () => {
+  test('rejects a dimension token that changes with the mode', () => {
     const padding = (step: string) => ({ padding: { $type: 'dimension', small: { $value: `{space.${step}}` } } });
     const light = semanticFile('light', padding('200'));
     const dark = semanticFile('dark', padding('400'));
     assert.deepEqual(messages(checkModes([light, dark])), [
-      'padding.small: points to {space.200} in light, {space.400} in dark; only colours change with the mode',
+      'padding.small: points to {space.200} in light, {space.400} in dark; a dimension never changes with the mode',
     ]);
+  });
+
+  test('accepts a shadow token that points to another primitive in dark mode', () => {
+    const shadow = (step: string) => ({ shadow: { $type: 'shadow', low: { $value: `{shadow.${step}}` } } });
+    const light = semanticFile('light', shadow('100'));
+    const dark = semanticFile('dark', shadow('300'));
+    assert.deepEqual(checkModes([light, dark]), []);
   });
 
   test('rejects a token whose type differs between modes', () => {

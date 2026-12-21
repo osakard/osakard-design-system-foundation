@@ -25,8 +25,8 @@ radius at its size.
   them a role (`content.primary`, `padding.medium`) and always point to a primitive. Components read
   semantic tokens only; there are no component tokens.
 - **Modes change references, never names.** Light and dark modes point the same semantic tokens
-  to other primitives, so no component changes from one mode to the other. Only colours change:
-  padding, spacing and corners point to the same primitives in both modes.
+  to other primitives, so no component changes from one mode to the other. Colours and shadows
+  change; padding, spacing and corners point to the same primitives in both modes.
 - **Platform-agnostic.** No transformer, no CSS, no Swift here. Each app owns the transformer that
   fits it ([why](docs/consuming.md#why-transformers-live-in-the-apps)).
 - **Validated.** Every token file is checked against the official DTCG schema and the rules of this
@@ -220,9 +220,9 @@ tokens/
   primitives/            Raw values: colours, shadows, space and radius
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
-src/                     Token loading, colour maths, shadow values, validation rules
+src/                     Token loading and dimensions, colour maths, shadow values, validation rules
 scripts/                 validate, build-preview, update-schema
-tests/                   Rule and colour tests (node:test)
+tests/                   Rule, colour, token loading and docs tests (node:test)
 schemas/dtcg/            Official DTCG 2025.10 JSON Schema, vendored
 docs/                    Guidelines
 ```

@@ -2,7 +2,7 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "space": {
     "$type": "dimension",
-    "$description": "Spacing scale. Step 100 is 4 px, and step N is N / 100 × 4 px: space.400 is 16 px.",
+    "$description": "Space scale. Step 100 is 4 px, and step N is N / 100 × 4 px: space.400 is 16 px.",
     "0": {
       "$value": {
         "value": 0,
