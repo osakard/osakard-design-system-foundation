@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import {
   checkColors,
   checkContrast,
+  checkDimensions,
   checkDuplicates,
   checkLayers,
   checkModes,
@@ -14,8 +15,9 @@ import {
   checkTypes,
   checkUnsupported,
   type Issue,
+  validate,
 } from '../src/rules.ts';
-import { file, grayScale, oklch, semanticFile } from './helpers.ts';
+import { file, grayScale, oklch, px, semanticFile } from './helpers.ts';
 
 const veil = { $value: { colorSpace: 'oklch', components: [0, 0, 'none'], alpha: 0.5, hex: '#000000' } };
 
@@ -148,6 +150,16 @@ describe('naming', () => {
       ['color.darkGray', 'color.light_gray', 'color.Black'],
     );
   });
+
+  test('rejects a scale step with a leading zero, but accepts 0', () => {
+    const issues = checkNames([
+      file('primitives', { space: { $type: 'dimension', '0': px(0), '050': px(2), '0400': px(16) } }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'space.050: "050" is a scale step with a leading zero: write 50',
+      'space.0400: "0400" is a scale step with a leading zero: write 400',
+    ]);
+  });
 });
 
 describe('layers', () => {
@@ -192,11 +204,11 @@ describe('layers', () => {
   test('rejects a type mismatch anywhere along the chain', () => {
     const space = file(
       'primitives',
-      { space: { $type: 'dimension', '4': { $value: { value: 4, unit: 'px' } } } },
+      { space: { $type: 'dimension', '100': { $value: { value: 4, unit: 'px' } } } },
       'tokens/primitives/space.tokens.json',
     );
     const roles = semantic({
-      gap: { $type: 'dimension', small: { $value: '{space.4}' } },
+      gap: { $type: 'dimension', small: { $value: '{space.100}' } },
       content: { $type: 'color', primary: { $value: '{gap.small}' } },
     });
     assert.deepEqual(messages(checkLayers([space, roles])), [
@@ -258,16 +270,16 @@ describe('colors', () => {
   });
 });
 
-/** A px dimension. */
-const px = (value: number) => ({ value, unit: 'px' });
+/** A dimension value in px, without the token around it. */
+const length = (value: number) => ({ value, unit: 'px' });
 
 /** One shadow layer of translucent black. */
 const layer = (alpha: number, x: number, y: number, blur: number, spread: number) => ({
   color: { colorSpace: 'oklch', components: [0, 0, 'none'], alpha, hex: '#000000' },
-  offsetX: px(x),
-  offsetY: px(y),
-  blur: px(blur),
-  spread: px(spread),
+  offsetX: length(x),
+  offsetY: length(y),
+  blur: length(blur),
+  spread: length(spread),
 });
 
 const shadows = (tokens: Record<string, unknown>) =>
@@ -381,6 +393,80 @@ describe('scales', () => {
   });
 });
 
+describe('dimensions', () => {
+  test('accepts px values, and space and radius steps that hold their value', () => {
+    const issues = checkDimensions([
+      file('primitives', {
+        space: { $type: 'dimension', '0': px(0), '50': px(2), '100': px(4), '400': px(16), '1600': px(64) },
+        radius: { $type: 'dimension', '100': px(4), '150': px(6), full: px(9999) },
+        size: { $type: 'dimension', '100': px(40) },
+      }),
+    ]);
+    assert.deepEqual(issues, []);
+  });
+
+  test('rejects a dimension that is not a DTCG dimension object', () => {
+    const issues = checkDimensions([
+      file('primitives', { radius: { $type: 'dimension', '100': { $value: '4px' }, '400': { $value: 16 } } }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'radius.100: is not a DTCG dimension object (a number and a unit)',
+      'radius.400: is not a DTCG dimension object (a number and a unit)',
+    ]);
+  });
+
+  test('rejects a unit other than px, and a negative value', () => {
+    const issues = checkDimensions([
+      file('primitives', {
+        radius: { $type: 'dimension', '100': px(0.25, 'rem'), full: px(-8) },
+        space: { $type: 'dimension', '100': px(-1), hairline: px(-0.5) },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'radius.100: is in rem; dimensions are written in px',
+      'radius.full: is -8 px; a dimension is never negative',
+      'space.100: is -1 px; a dimension is never negative',
+      'space.hairline: is -0.5 px; a dimension is never negative',
+    ]);
+  });
+
+  test('rejects a space or radius step that does not hold its value', () => {
+    const issues = checkDimensions([
+      file('primitives', {
+        space: { $type: 'dimension', '200': px(8), '300': px(10), '4': px(16) },
+        radius: { $type: 'dimension', '200': px(4) },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'space.4: is 16 px; step 4 is 4 / 100 × 4 px, so 0.16 px',
+      'space.300: is 10 px; step 300 is 300 / 100 × 4 px, so 12 px',
+      'radius.200: is 4 px; step 200 is 200 / 100 × 4 px, so 8 px',
+    ]);
+  });
+
+  test('checks the steps of a scale only, not the tokens of a nested group', () => {
+    const issues = checkDimensions([file('primitives', { space: { $type: 'dimension', inset: { '100': px(10) } } })]);
+    assert.deepEqual(issues, []);
+  });
+
+  test('leaves references to the layers rule', () => {
+    const padding = semantic({ padding: { $type: 'dimension', small: { $value: '{space.200}' } } });
+    assert.deepEqual(checkDimensions([padding]), []);
+  });
+
+  test('is reported by validate() for a primitive', () => {
+    const issues = validate([file('primitives', { space: { $type: 'dimension', '100': px(5) } })]);
+    assert.deepEqual(issues, [
+      {
+        rule: 'dimension',
+        file: 'tokens/primitives/test.tokens.json',
+        path: 'space.100',
+        message: 'is 5 px; step 100 is 100 / 100 × 4 px, so 4 px',
+      },
+    ]);
+  });
+});
+
 /** A semantic file of one mode, holding the given colour roles. */
 const roles = (mode: 'light' | 'dark', values: Record<string, Record<string, string>>) =>
   semanticFile(
@@ -421,6 +507,44 @@ describe('modes', () => {
     assert.deepEqual(checkModes([primitives, light]), [
       { rule: 'modes', file: 'tokens/semantic/dark/', message: 'declares no semantic token' },
     ]);
+  });
+
+  test('accepts a dimension token that points to the same primitive in both modes', () => {
+    const corner = { corner: { $type: 'dimension', small: { $value: '{radius.100}' } } };
+    const light = roles('light', { content: { primary: '{color.black}' } });
+    const dark = roles('dark', { content: { primary: '{color.gray.50}' } });
+    const files = [
+      primitives,
+      light,
+      dark,
+      semanticFile('light', corner, 'corner'),
+      semanticFile('dark', corner, 'corner'),
+    ];
+    assert.deepEqual(checkModes(files), []);
+  });
+
+  test('rejects a dimension token that changes with the mode', () => {
+    const padding = (step: string) => ({ padding: { $type: 'dimension', small: { $value: `{space.${step}}` } } });
+    const light = semanticFile('light', padding('200'));
+    const dark = semanticFile('dark', padding('400'));
+    assert.deepEqual(messages(checkModes([light, dark])), [
+      'padding.small: points to {space.200} in light, {space.400} in dark; a dimension never changes with the mode',
+    ]);
+  });
+
+  test('shows a raw value as JSON, not as [object Object]', () => {
+    const light = semanticFile('light', { padding: { $type: 'dimension', small: { $value: '{space.200}' } } });
+    const dark = semanticFile('dark', { padding: { $type: 'dimension', small: px(8) } });
+    assert.deepEqual(messages(checkModes([light, dark])), [
+      'padding.small: points to {space.200} in light, {"value":8,"unit":"px"} in dark; a dimension never changes with the mode',
+    ]);
+  });
+
+  test('accepts a shadow token that points to another primitive in dark mode', () => {
+    const shadow = (step: string) => ({ shadow: { $type: 'shadow', low: { $value: `{shadow.${step}}` } } });
+    const light = semanticFile('light', shadow('100'));
+    const dark = semanticFile('dark', shadow('300'));
+    assert.deepEqual(checkModes([light, dark]), []);
   });
 
   test('rejects a token whose type differs between modes', () => {

@@ -11,20 +11,22 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-It holds colours and shadows: primitives, and semantic tokens in light and dark modes. Typography,
-shape and motion come next (see [Roadmap](#roadmap)).
+It holds colours, shadows, spacing and corners: primitives, and semantic tokens in light and dark
+modes. Typography and motion come next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
-tokens in both modes, then every colour primitive with its OKLCH value and its text contrast, or its
-opacity when it is translucent, and every shadow primitive on the surfaces of both modes.
+tokens in both modes, then every primitive: each colour with its OKLCH value and its text contrast,
+or its opacity when it is translucent, each shadow on the surfaces of both modes, and each space and
+radius at its size.
 
 ## Principles
 
-- **Two layers.** Primitives are raw values (`color.yellow.300`). Semantic tokens give them a role
-  (`content.primary`) and always point to a primitive. Components read semantic tokens only; there
-  are no component tokens.
+- **Two layers.** Primitives are raw values (`color.yellow.300`, `space.400`). Semantic tokens give
+  them a role (`content.primary`, `padding.medium`) and always point to a primitive. Components read
+  semantic tokens only; there are no component tokens.
 - **Modes change references, never names.** Light and dark modes point the same semantic tokens
-  to other primitives, so no component changes from one mode to the other.
+  to other primitives, so no component changes from one mode to the other. Colours and shadows
+  change; padding, spacing and corners point to the same primitives in both modes.
 - **Platform-agnostic.** No transformer, no CSS, no Swift here. Each app owns the transformer that
   fits it ([why](docs/consuming.md#why-transformers-live-in-the-apps)).
 - **Validated.** Every token file is checked against the official DTCG schema and the rules of this
@@ -98,6 +100,46 @@ In dark mode the surface is lighter than the page and the shadow stronger: a fai
 show on `gray.950`, so the lighter surface and the stronger shadow lift the element together.
 [Colour usage](docs/color-usage.md#shadows) says when to use each size.
 
+## Spacing and corners
+
+What an app uses for space and corners, named by size. Each token points to the same primitive in
+both modes. A value is in px, a CSS pixel on the web and a point on Apple platforms
+([reading a dimension](docs/consuming.md#reading-the-token-files)).
+
+### `padding`
+
+Space inside an element, between its edge and its content. A padding token applies to all four
+sides or to one axis, and a component may combine two of them, one per axis: a button or a field
+takes `padding.small` top and bottom (8 px) and `padding.medium` left and right (16 px).
+
+| Token            | Points to   | Use                                                                                |
+| ---------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `padding.small`  | `space.200` | All sides of badges, chips and compact rows; top and bottom of buttons and fields. |
+| `padding.medium` | `space.400` | All sides of cards; left and right of buttons and fields.                          |
+| `padding.large`  | `space.600` | All sides of modals and sheets, and the edges of a page.                           |
+
+### `spacing`
+
+Space between elements. A margin between two elements is a spacing token.
+
+| Token             | Points to   | Use                                                   |
+| ----------------- | ----------- | ----------------------------------------------------- |
+| `spacing.x-small` | `space.100` | Between an icon and its label.                        |
+| `spacing.small`   | `space.200` | Between items on one line.                            |
+| `spacing.medium`  | `space.400` | Between the fields of a form and the cards of a grid. |
+| `spacing.large`   | `space.800` | Between two sections.                                 |
+
+### `corner`
+
+Corner radius of an element.
+
+| Token           | Points to     | Use                       |
+| --------------- | ------------- | ------------------------- |
+| `corner.small`  | `radius.100`  | Badges and tags.          |
+| `corner.medium` | `radius.200`  | Buttons and fields.       |
+| `corner.large`  | `radius.400`  | Cards, modals and sheets. |
+| `corner.full`   | `radius.full` | Pills and avatars.        |
+
 ## Colour primitives
 
 `color.black` is `#000000` and `color.white` is `#ffffff`. `color.black-translucent` is `#000000`
@@ -135,8 +177,31 @@ below gives its x and y offsets, blur and spread in px, then its colour and opac
 | `shadow.300` | `0 1 3 0` black 40%, `0 1 2 0` black 30%     | A small, strong shadow: shadow.100 with darker layers, for dark mode, since a faint shadow does not show on a dark page. |
 | `shadow.400` | `0 12 24 -4` black 50%, `0 4 8 -2` black 40% | A large, strong shadow: shadow.200 with darker layers, for dark mode, since a faint shadow does not show on a dark page. |
 
-`npm run preview` builds the [preview](https://osakard.github.io/osakard-design-system-foundation/)
-into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on every push to `main`.
+## Space and radius primitives
+
+Two scales numbered like the colour steps: step 100 is 4 px, and step N is N / 100 × 4 px
+([why](docs/naming.md#why-numbered-primitives-and-named-sizes)). Padding and spacing tokens point
+to `space`, corner tokens to `radius`: apps read the semantic tokens, not these primitives. A margin
+between two elements is a spacing token. `radius.full` is large enough to round any element fully.
+
+| Token        | Value |
+| ------------ | ----- |
+| `space.0`    | 0 px  |
+| `space.100`  | 4 px  |
+| `space.200`  | 8 px  |
+| `space.300`  | 12 px |
+| `space.400`  | 16 px |
+| `space.600`  | 24 px |
+| `space.800`  | 32 px |
+| `space.1200` | 48 px |
+| `space.1600` | 64 px |
+
+| Token         | Value   |
+| ------------- | ------- |
+| `radius.100`  | 4 px    |
+| `radius.200`  | 8 px    |
+| `radius.400`  | 16 px   |
+| `radius.full` | 9999 px |
 
 ## Getting started
 
@@ -148,16 +213,19 @@ npm run check
 Node.js 24 runs the TypeScript sources directly: there is no build step. The commands are listed
 in [CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
+`npm run preview` builds the [preview](https://osakard.github.io/osakard-design-system-foundation/)
+into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on every push to `main`.
+
 ## Repository layout
 
 ```text
 tokens/
-  primitives/            Raw values: colours and shadows
+  primitives/            Raw values: colours, shadows, space and radius
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
-src/                     Token loading, colour maths, shadow values, validation rules
+src/                     Token loading and dimensions, colour maths, shadow values, validation rules
 scripts/                 validate, build-preview, update-schema
-tests/                   Rule and colour tests (node:test)
+tests/                   Rule, colour, token loading and docs tests (node:test)
 schemas/dtcg/            Official DTCG 2025.10 JSON Schema, vendored
 docs/                    Guidelines
 ```
@@ -171,7 +239,8 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Typography, corner and motion tokens, each when an app needs it.
+Typography and motion tokens, then border widths and sizes (controls, icons, touch targets), each
+when an app needs it.
 
 ## Versions
 

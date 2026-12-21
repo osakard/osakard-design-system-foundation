@@ -5,7 +5,15 @@ import { describe, test } from 'node:test';
 import { AA_NORMAL_TEXT, contrast, isColorValue, isOpaque, type ColorValue } from '../src/color.ts';
 import { CONTRAST_PAIRS, pairContrast, SCALE_STEPS } from '../src/rules.ts';
 import { isShadowValue, shadowLayers, type ShadowLayer } from '../src/shadow.ts';
-import { flatten, indexTokens, loadTokenFiles, scopes, type Mode } from '../src/tokens.ts';
+import {
+  flatten,
+  indexTokens,
+  isDimensionValue,
+  loadTokenFiles,
+  scopes,
+  type Mode,
+  type Token,
+} from '../src/tokens.ts';
 
 const files = loadTokenFiles(fileURLToPath(new URL('..', import.meta.url)));
 const index = indexTokens(files);
@@ -58,19 +66,43 @@ describe('docs/color-usage.md', () => {
   });
 });
 
-/** The cells of every table row of a Markdown text, without their padding. */
+/** The cells of a Markdown table row, without their padding. */
+const cells = (line: string) =>
+  line
+    .split('|')
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+
+/** The cells of every table row of a Markdown text that starts with code. */
 const rows = (markdown: string) =>
   markdown
     .split('\n')
     .filter((line) => line.startsWith('| `'))
-    .map((line) =>
-      line
-        .split('|')
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    );
+    .map(cells);
+
+/** Every body row of the table whose first column is `header`, whatever its cells hold. */
+function tableRows(markdown: string, header: string): string[][] {
+  const lines = markdown.split('\n');
+  const start = lines.findIndex((line) => cells(line)[0] === header);
+  assert.ok(start >= 0, `no table with a "${header}" column`);
+  const end = lines.findIndex((line, i) => i > start && !line.startsWith('|'));
+  return lines.slice(start + 2, end === -1 ? undefined : end).map(cells);
+}
 
 const semantic = (mode: Mode) => files.filter((file) => file.mode === mode).flatMap(flatten);
+const isDimension = (token: Token) => token.type === 'dimension';
+
+/**
+ * A reference as the docs write it, in code: `` `gray.50` `` for a colour primitive, without its
+ * `color.` prefix; `` `space.400` `` or `` `shadow.100` `` for the others, which keep theirs.
+ */
+const primitive = (value: unknown) => `\`${String(value).replace(/^\{(?:color\.)?(.+)\}$/, '$1')}\``;
+
+/** A dimension as the docs write it: `16 px`. */
+function size(value: unknown): string {
+  assert.ok(isDimensionValue(value), `${String(value)} is not a dimension`);
+  return `${value.value} ${value.unit}`;
+}
 
 /** The text of a Markdown document under one `## ` heading. */
 function under(markdown: string, heading: string): string {
@@ -80,6 +112,7 @@ function under(markdown: string, heading: string): string {
 }
 
 const primitiveTokens = files.filter((file) => file.layer === 'primitives').flatMap(flatten);
+const dimensions = primitiveTokens.filter(isDimension);
 
 /**
  * A shadow as the README writes it: each layer's x, y, blur and spread in px, then its colour,
@@ -104,17 +137,19 @@ function layersText(value: unknown): string {
 
 describe('token lists', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const naming = readFileSync(new URL('../docs/naming.md', import.meta.url), 'utf8');
 
-  test('README.md lists every semantic token, with its primitives and its use', () => {
+  test('README.md lists every semantic colour and shadow, with its primitives and its use', () => {
     const dark = new Map(semantic('dark').map((token) => [token.path, token.value]));
-    // Colour primitives are written without their `color.` prefix; the others keep theirs.
-    const primitive = (value: unknown) => `\`${String(value).replace(/^\{(?:color\.)?(.+)\}$/, '$1')}\``;
-    const expected = semantic('light').map((token) => [
-      `\`${token.path}\``,
-      primitive(token.value),
-      primitive(dark.get(token.path)),
-      token.description,
-    ]);
+    // Colours and shadows: the semantic tokens that may point to another primitive in dark mode.
+    const expected = semantic('light')
+      .filter((token) => !isDimension(token))
+      .map((token) => [
+        `\`${token.path}\``,
+        primitive(token.value),
+        primitive(dark.get(token.path)),
+        token.description,
+      ]);
     const listed = ['Semantic colours', 'Semantic shadows']
       .flatMap((heading) => rows(under(readme, heading)))
       .filter(([first]) => first?.includes('.'));
@@ -127,17 +162,17 @@ describe('token lists', () => {
   });
 
   test('README.md lists every colour primitive, with its hex', () => {
-    const section = under(readme, 'Colour primitives');
-    const header = section.split('\n').find((line) => line.startsWith('| Step'));
+    const colours = under(readme, 'Colour primitives');
+    const header = colours.split('\n').find((line) => line.startsWith('| Step'));
     const scales = [...(header ?? '').matchAll(/`(color\.\w+)`/g)].map(([, scale]) => scale ?? '');
     const listed = new Map(
-      rows(section)
+      rows(colours)
         .filter(([first]) => /^`\d+`$/.test(first ?? ''))
         .flatMap(([step, ...cells]) =>
           cells.map((cell, i): [string, string] => [`${scales[i]}.${step?.slice(1, -1)}`, cell.slice(1, -1)]),
         ),
     );
-    for (const [, path, hex] of section.matchAll(/`(color\.[a-z]+(?:-[a-z]+)*)` is `(#\w{6})`/g)) {
+    for (const [, path, hex] of colours.matchAll(/`(color\.[a-z]+(?:-[a-z]+)*)` is `(#\w{6})`/g)) {
       listed.set(path ?? '', hex ?? '');
     }
     const colors = primitiveTokens.filter((token) => token.type === 'color');
@@ -152,16 +187,34 @@ describe('token lists', () => {
     assert.deepEqual(rows(under(readme, 'Shadow primitives')), expected);
   });
 
+  test('README.md lists every padding, spacing and corner token, with its primitive and its use', () => {
+    const tokens = semantic('light').filter(isDimension);
+    const expected = tokens.map((token) => [`\`${token.path}\``, primitive(token.value), token.description]);
+    assert.deepEqual(rows(under(readme, 'Spacing and corners')).sort(), expected.sort());
+  });
+
+  test('README.md lists every space and radius primitive, with its value', () => {
+    const expected = dimensions.map((token) => [`\`${token.path}\``, size(token.value)]);
+    assert.deepEqual(rows(under(readme, 'Space and radius primitives')).sort(), expected.sort());
+  });
+
   test('docs/naming.md lists every semantic role', () => {
-    const naming = readFileSync(new URL('../docs/naming.md', import.meta.url), 'utf8');
-    const section = naming.split(/^## /m).find((part) => part.startsWith('Semantic paths')) ?? '';
-    const listed = rows(section).flatMap(([family, , roles]) =>
+    const listed = rows(under(naming, 'Semantic paths')).flatMap(([family, , roles]) =>
       [...(roles ?? '').matchAll(/`([^`]+)`/g)].map(([, role]) => `${family?.slice(1, -1)}.${role}`),
     );
     assert.deepEqual(
-      listed,
-      semantic('light').map((token) => token.path),
+      listed.sort(),
+      semantic('light')
+        .map((token) => token.path)
+        .sort(),
     );
+  });
+
+  test('docs/naming.md lists every space and radius step, and nothing else', () => {
+    const listed = tableRows(under(naming, 'Primitive paths'), 'Scale').flatMap(([scale, steps]) =>
+      [...(steps ?? '').matchAll(/`([^`]+)`/g)].map(([, step]) => `${scale?.replaceAll('`', '')}.${step}`),
+    );
+    assert.deepEqual(listed.sort(), dimensions.map((token) => token.path).sort());
   });
 });
 

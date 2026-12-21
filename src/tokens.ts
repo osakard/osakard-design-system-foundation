@@ -74,6 +74,25 @@ export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** The unit of every dimension: a CSS pixel on the web, a point on Apple platforms. */
+export const DIMENSION_UNIT = 'px';
+
+/** A dimension `$value` as defined by DTCG 2025.10: `{ "value": 16, "unit": "px" }`. */
+export interface DimensionValue {
+  value: number;
+  unit: string;
+}
+
+/** Whether a value is a well-formed DTCG dimension: a finite number and a unit. */
+export function isDimensionValue(value: unknown): value is DimensionValue {
+  return (
+    isObject(value) &&
+    typeof value['value'] === 'number' &&
+    Number.isFinite(value['value']) &&
+    typeof value['unit'] === 'string'
+  );
+}
+
 const toPosix = (path: string) => path.split(sep).join('/');
 
 function readJsonObject(absolute: string, path: string): Record<string, unknown> {

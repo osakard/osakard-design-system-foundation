@@ -1,0 +1,61 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "space": {
+    "$type": "dimension",
+    "$description": "Space scale. Step 100 is 4 px, and step N is N / 100 × 4 px: space.400 is 16 px.",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "100": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "200": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "300": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "400": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "600": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "800": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "1200": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "1600": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    }
+  }
+}

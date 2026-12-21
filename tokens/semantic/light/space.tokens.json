@@ -1,0 +1,39 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "padding": {
+    "$type": "dimension",
+    "$description": "Space inside an element, between its edge and its content.",
+    "small": {
+      "$value": "{space.200}",
+      "$description": "All sides of badges, chips and compact rows; top and bottom of buttons and fields."
+    },
+    "medium": {
+      "$value": "{space.400}",
+      "$description": "All sides of cards; left and right of buttons and fields."
+    },
+    "large": {
+      "$value": "{space.600}",
+      "$description": "All sides of modals and sheets, and the edges of a page."
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "$description": "Space between elements.",
+    "x-small": {
+      "$value": "{space.100}",
+      "$description": "Between an icon and its label."
+    },
+    "small": {
+      "$value": "{space.200}",
+      "$description": "Between items on one line."
+    },
+    "medium": {
+      "$value": "{space.400}",
+      "$description": "Between the fields of a form and the cards of a grid."
+    },
+    "large": {
+      "$value": "{space.800}",
+      "$description": "Between two sections."
+    }
+  }
+}

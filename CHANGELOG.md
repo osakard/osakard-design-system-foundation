@@ -28,6 +28,16 @@ Every notable change of the foundation. The format follows
   primitives in both modes.
 - Guidelines for shadows and for reading a shadow, and the semantic shadows and shadow primitives
   listed in the README, with tests that keep the lists in line with the token files.
+- Space and radius primitives, numbered like the colour steps: `space.0` to `space.1600` and
+  `radius.100` to `radius.400`, where step 100 is 4 px, plus `radius.full`. DTCG dimensions in px.
+- Semantic tokens for space and corners, named by size: `padding` (inside an element), `spacing`
+  (between elements) and `corner`, pointing to the same primitives in light and dark modes.
+- Validation that every dimension is in px and never negative, that each space and radius step
+  holds its value, that a padding, spacing or corner token does not change with the mode, and that
+  no scale step starts with a zero (`50`, not `050`).
+- Padding, spacing, corners and their primitives in the README and in the preview, with tests that
+  keep the README and the naming guide in line with the token files.
+- Guidelines for space, radius and size names, and for reading a dimension in an app.
 
 ## [0.1.0] - 2026-12-18
 

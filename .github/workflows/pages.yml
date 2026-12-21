@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Check and build the colour preview
+    name: Check and build the token preview
     runs-on: ubuntu-latest
     permissions:
       contents: read

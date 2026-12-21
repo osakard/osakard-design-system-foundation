@@ -20,6 +20,11 @@ export function oklch(l: number, c: number, h: number | 'none', hex: string) {
   return { $value: { colorSpace: 'oklch', components: [l, c, h], hex } };
 }
 
+/** A dimension token, in px unless another unit is given. */
+export function px(value: number, unit = 'px') {
+  return { $value: { value, unit } };
+}
+
 /** A full, valid gray scale from 50 to 950. */
 export function grayScale(): Record<string, unknown> {
   return {
