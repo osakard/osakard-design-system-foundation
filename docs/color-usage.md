@@ -67,8 +67,7 @@ above the page.
 In light mode the surface is white on a gray page, and a faint shadow is enough. In dark mode the
 surface is lighter than the page (`gray.900` on `gray.950`) and the shadow stronger, since a faint
 shadow does not show on a dark page: the lighter surface and the stronger shadow lift the element
-together. So a shadow always goes with `background.surface`, never on an element filled with
-the page colour.
+together.
 
 ## Focus
 
