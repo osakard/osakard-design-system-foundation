@@ -30,8 +30,9 @@
    If the hex is wrong or missing, `npm run validate` prints the one it expects. A translucent
    colour adds `"alpha"`; its hex stays the 6-digit opaque colour.
 
-   A shadow is an array of layers. Each layer holds a colour written as above, usually translucent,
-   and its dimensions in px:
+   A shadow is one layer, or an array of layers drawn together, as DTCG allows; the shadows here
+   are arrays. Each layer holds a colour written as above, usually translucent, and its dimensions
+   in px:
 
    ```json
    "100": {
