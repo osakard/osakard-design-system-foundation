@@ -19,17 +19,18 @@ rules marked **checked**.
 
 `<family>.<role>`, the same in light and dark modes.
 
-| Family       | Holds                                | Roles                                                                                                                        |
-| ------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `accent`, `accent-hover`, `accent-pressed`, `success`, `warning`, `danger`, `info` |
-| `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `success`, `warning`, `danger`, `info`                                                  |
-| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                  |
+| Family       | Holds                                | Roles                                                                                                                                                                                            |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
+| `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
+| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
 
 The [README](../README.md#semantic-colours) says what each one is for and the primitive it points to.
 
 ## Primitive paths
 
-`color.<hue>.<step>`, plus the single tokens `color.black` and `color.white`.
+`color.<hue>.<step>`, plus the single tokens `color.black`, `color.white` and
+`color.black-translucent`.
 
 | Hue      | Steps              |
 | -------- | ------------------ |
@@ -47,6 +48,14 @@ black. Each hue is built around its brand anchor (`yellow.300`, `lilac.500`...),
 spaced on OKLCH lightness from there. So the same step is not equally light across hues:
 `yellow.500` is much lighter than `lilac.500`. Check [colour usage](color-usage.md) before pairing
 a step with text.
+
+## Why destructive and danger
+
+Both are red, but they do not name the same thing. `destructive` is an action: the button that
+deletes, removes or cancels for good, a filled call to action with its hover and pressed states.
+`danger` is a status: a message about danger or an error, with its subtle fill and its text. A
+Delete button takes `background.destructive`; a message that warns of what it deletes takes
+`background.danger`.
 
 ## Why lilac
 

@@ -47,6 +47,14 @@ export function isColorValue(value: unknown): value is ColorValue {
   );
 }
 
+/**
+ * Whether a colour is fully opaque. A translucent colour has no contrast of its own: what lies
+ * under it decides what shows.
+ */
+export function isOpaque(value: ColorValue): boolean {
+  return (value.alpha ?? 1) >= 1;
+}
+
 /** A Color.js object for a token value; the `none` keyword becomes a powerless component. */
 export function toColor(value: ColorValue): Color {
   const space = COLOR_SPACES[value.colorSpace];
@@ -90,7 +98,7 @@ export function lightness(value: ColorValue): number {
   return toColor(value).to('oklch').coords[0] ?? 0;
 }
 
-/** WCAG 2.1 contrast ratio between two colours, from 1 to 21. */
+/** WCAG 2.1 contrast ratio between two colours, from 1 to 21. Alpha is ignored: see isOpaque. */
 export function contrast(a: ColorValue, b: ColorValue): number {
   return toColor(a).contrast(toColor(b), 'WCAG21');
 }

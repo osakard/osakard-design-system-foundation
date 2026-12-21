@@ -66,5 +66,5 @@
 | `color`       | Every colour is a DTCG colour object in OKLCH, in the sRGB gamut, with an exact 6-digit hex fallback                                                            |
 | `scale`       | Every scale has its eleven steps, each darker than the one before                                                                                               |
 | `modes`       | Light and dark declare the same semantic tokens, with the same types                                                                                            |
-| `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` reaches its minimum, in both modes                                                                            |
+| `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` is opaque and reaches its minimum, in both modes                                                              |
 | `resolver`    | `osakard.resolver.json` lists every token file, with light as the default mode                                                                                  |

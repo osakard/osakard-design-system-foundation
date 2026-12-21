@@ -7,6 +7,17 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Semantic colour tokens for a destructive action: `background.destructive`, with hover and pressed
+  states, and `content.on-destructive`. `danger` stays the status of a message.
+- A semantic colour token for the veil behind a modal, `background.scrim`.
+- A translucent primitive, `color.black-translucent`: black at 50% opacity, for the scrim.
+- Contrast checks for the new text pairs, and a refusal of any contrast pair on a translucent colour,
+  whose contrast depends on what lies under it.
+- The scrim in the preview, over a pattern, and the new text tokens on the fill they are made for.
+- Guidelines for destructive actions and the scrim.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

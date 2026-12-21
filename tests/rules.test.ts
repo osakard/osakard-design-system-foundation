@@ -16,8 +16,10 @@ import {
 } from '../src/rules.ts';
 import { file, grayScale, oklch, semanticFile } from './helpers.ts';
 
+const veil = { $value: { colorSpace: 'oklch', components: [0, 0, 'none'], alpha: 0.5, hex: '#000000' } };
+
 const primitives = file('primitives', {
-  color: { $type: 'color', black: oklch(0, 0, 'none', '#000000'), gray: grayScale() },
+  color: { $type: 'color', black: oklch(0, 0, 'none', '#000000'), 'black-translucent': veil, gray: grayScale() },
 });
 
 const semantic = (json: Record<string, unknown>) => semanticFile('light', json);
@@ -267,6 +269,15 @@ describe('scales', () => {
     assert.deepEqual(messages(issues), ['color.gray: unknown 25']);
   });
 
+  test('leaves out a single token, translucent or not', () => {
+    const issues = checkScales([
+      file('primitives', {
+        color: { $type: 'color', black: oklch(0, 0, 'none', '#000000'), 'black-translucent': veil },
+      }),
+    ]);
+    assert.deepEqual(issues, []);
+  });
+
   test('rejects a step lighter than the one before', () => {
     const gray = grayScale();
     gray['600'] = oklch(0.6, 0, 'none', '#7f7f7f');
@@ -357,6 +368,15 @@ describe('contrast', () => {
     assert.deepEqual(checkContrast([primitives, ring('light', '{color.gray.950}'), dark]), []);
     assert.deepEqual(messages(checkContrast([primitives, ring('light', '{color.gray.600}'), dark])), [
       'border.focus: on border.focus-inner gives 7.0:1 in light mode, below 9:1',
+    ]);
+  });
+
+  test('refuses a translucent token in a pair, whose contrast depends on what lies under it', () => {
+    const mode = (name: 'light' | 'dark') =>
+      roles(name, { content: { primary: '{color.gray.950}' }, background: { page: '{color.black-translucent}' } });
+    assert.deepEqual(messages(checkContrast([primitives, mode('light'), mode('dark')])), [
+      'content.primary: on background.page: background.page is translucent in light mode, so its contrast depends on what lies under it',
+      'content.primary: on background.page: background.page is translucent in dark mode, so its contrast depends on what lies under it',
     ]);
   });
 

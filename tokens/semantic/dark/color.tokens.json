@@ -2,7 +2,7 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "background": {
     "$type": "color",
-    "$description": "Fills, from the page to the accent, with their hover and pressed states.",
+    "$description": "Fills, from the page to the calls to action, with their hover and pressed states.",
     "page": {
       "$value": "{color.gray.950}",
       "$description": "Background of the whole screen."
@@ -15,6 +15,10 @@
       "$value": "{color.gray.800}",
       "$description": "A tappable row, card or secondary button on background.surface, while hovered or pressed."
     },
+    "scrim": {
+      "$value": "{color.black-translucent}",
+      "$description": "The veil that dims the screen behind a modal sheet or dialog."
+    },
     "accent": {
       "$value": "{color.yellow.300}",
       "$description": "OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent."
@@ -26,6 +30,18 @@
     "accent-pressed": {
       "$value": "{color.yellow.500}",
       "$description": "The gold call to action while pressed. Takes content.on-accent."
+    },
+    "destructive": {
+      "$value": "{color.red.600}",
+      "$description": "Fill of a destructive action, such as a Delete button. Takes content.on-destructive."
+    },
+    "destructive-hover": {
+      "$value": "{color.red.700}",
+      "$description": "The destructive action under a pointer. Takes content.on-destructive."
+    },
+    "destructive-pressed": {
+      "$value": "{color.red.800}",
+      "$description": "The destructive action while pressed. Takes content.on-destructive."
     },
     "success": {
       "$value": "{color.green.950}",
@@ -58,6 +74,10 @@
     "on-accent": {
       "$value": "{color.gray.950}",
       "$description": "Text and icons on background.accent and its hover and pressed states."
+    },
+    "on-destructive": {
+      "$value": "{color.white}",
+      "$description": "Text and icons on background.destructive and its hover and pressed states."
     },
     "success": {
       "$value": "{color.green.400}",

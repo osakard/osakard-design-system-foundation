@@ -7,6 +7,7 @@ import {
   grade,
   inSrgbGamut,
   isColorValue,
+  isOpaque,
   lightness,
   toHex,
   type ColorValue,
@@ -27,6 +28,14 @@ describe('isColorValue', () => {
     assert.ok(!isColorValue({ colorSpace: 'oklch', components: [0.9, 0.1] }));
     assert.ok(!isColorValue({ colorSpace: 'cmyk', components: [0, 0, 0] }));
     assert.ok(!isColorValue({ colorSpace: 'oklch', components: [0.9, '0.1', 95] }));
+  });
+});
+
+describe('isOpaque', () => {
+  test('reads a missing alpha as opaque', () => {
+    assert.ok(isOpaque(gold));
+    assert.ok(isOpaque({ ...gold, alpha: 1 }));
+    assert.ok(!isOpaque({ ...black, alpha: 0.5 }));
   });
 });
 
@@ -71,6 +80,10 @@ describe('contrast', () => {
   test('computes WCAG 2.1 ratios', () => {
     assert.equal(Math.round(contrast(black, white)), 21);
     assert.equal(contrast(gold, gold), 1);
+  });
+
+  test('ignores alpha, so translucent colours are checked with isOpaque first', () => {
+    assert.equal(contrast({ ...black, alpha: 0.5 }, white), contrast(black, white));
   });
 
   test('grades ratios', () => {

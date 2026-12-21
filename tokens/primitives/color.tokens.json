@@ -19,6 +19,15 @@
       },
       "$description": "Pure white."
     },
+    "black-translucent": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0, 0, "none"],
+        "alpha": 0.5,
+        "hex": "#000000"
+      },
+      "$description": "Pure black at 50% opacity, for scrims."
+    },
     "gray": {
       "$description": "Neutral scale, without hue. 50 and 200 come from the OSAKARD brand.",
       "50": {
