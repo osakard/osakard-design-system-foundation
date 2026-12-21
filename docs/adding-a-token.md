@@ -30,6 +30,24 @@
    If the hex is wrong or missing, `npm run validate` prints the one it expects. A translucent
    colour adds `"alpha"`; its hex stays the 6-digit opaque colour.
 
+   A shadow is one layer, or an array of layers drawn together, as DTCG allows; the shadows here
+   are arrays. Each layer holds a colour written as above, usually translucent, and its dimensions
+   in px:
+
+   ```json
+   "100": {
+     "$value": [
+       {
+         "color": { "colorSpace": "oklch", "components": [0, 0, "none"], "alpha": 0.1, "hex": "#000000" },
+         "offsetX": { "value": 0, "unit": "px" },
+         "offsetY": { "value": 1, "unit": "px" },
+         "blur": { "value": 3, "unit": "px" },
+         "spread": { "value": 0, "unit": "px" }
+       }
+     ]
+   }
+   ```
+
    A semantic token holds a curly-brace reference to a primitive instead:
 
    ```json
@@ -63,7 +81,8 @@
 | `duplicate`   | A token path is declared once in each mode, across every file                                                                                                   |
 | `naming`      | Kebab-case names and scale steps                                                                                                                                |
 | `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type                                      |
-| `color`       | Every colour is a DTCG colour object in OKLCH, in the sRGB gamut, with an exact 6-digit hex fallback                                                            |
+| `color`       | Every colour is a DTCG colour object in OKLCH, with an alpha from 0 to 1, in the sRGB gamut, with an exact 6-digit hex fallback                                 |
+| `shadow`      | Every shadow is a shadow object or an array of them; each colour in it follows the `color` rule, each dimension is in px, and no blur is negative               |
 | `scale`       | Every scale has its eleven steps, each darker than the one before                                                                                               |
 | `modes`       | Light and dark declare the same semantic tokens, with the same types                                                                                            |
 | `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` is opaque and reaches its minimum, in both modes                                                              |

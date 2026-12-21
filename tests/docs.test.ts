@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 import { AA_NORMAL_TEXT, contrast, isColorValue, isOpaque, type ColorValue } from '../src/color.ts';
 import { CONTRAST_PAIRS, pairContrast, SCALE_STEPS } from '../src/rules.ts';
+import { isShadowValue, shadowLayers, type ShadowLayer } from '../src/shadow.ts';
 import { flatten, indexTokens, loadTokenFiles, scopes, type Mode } from '../src/tokens.ts';
 
 const files = loadTokenFiles(fileURLToPath(new URL('..', import.meta.url)));
@@ -71,19 +72,52 @@ const rows = (markdown: string) =>
 
 const semantic = (mode: Mode) => files.filter((file) => file.mode === mode).flatMap(flatten);
 
+/** The text of a Markdown document under one `## ` heading. */
+function under(markdown: string, heading: string): string {
+  const part = markdown.split(/^## /m).find((text) => text.startsWith(heading));
+  assert.ok(part, `section "${heading}" not found`);
+  return part;
+}
+
+const primitiveTokens = files.filter((file) => file.layer === 'primitives').flatMap(flatten);
+
+/**
+ * A shadow as the README writes it: each layer's x, y, blur and spread in px, then its colour,
+ * named after the opaque colour primitive of the same hex, and its opacity.
+ */
+function layersText(value: unknown): string {
+  assert.ok(isShadowValue(value), 'not a shadow');
+  const named = (layer: ShadowLayer) =>
+    primitiveTokens.find(
+      (token) => isColorValue(token.value) && isOpaque(token.value) && token.value.hex === layer.color.hex,
+    );
+  return shadowLayers(value)
+    .map((layer) => {
+      const { offsetX, offsetY, blur, spread, color: paint, inset } = layer as ShadowLayer;
+      const name = named(layer as ShadowLayer)?.path.replace(/^color\./, '') ?? paint.hex;
+      const opacity = `${Math.round((paint.alpha ?? 1) * 1000) / 10}%`;
+      const geometry = [offsetX, offsetY, blur, spread].map((dimension) => dimension.value).join(' ');
+      return `\`${geometry}\` ${name} ${opacity}${inset ? ' inset' : ''}`;
+    })
+    .join(', ');
+}
+
 describe('token lists', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
   test('README.md lists every semantic token, with its primitives and its use', () => {
     const dark = new Map(semantic('dark').map((token) => [token.path, token.value]));
-    const primitive = (value: unknown) => `\`${String(value).replace(/^\{color\.(.+)\}$/, '$1')}\``;
+    // Colour primitives are written without their `color.` prefix; the others keep theirs.
+    const primitive = (value: unknown) => `\`${String(value).replace(/^\{(?:color\.)?(.+)\}$/, '$1')}\``;
     const expected = semantic('light').map((token) => [
       `\`${token.path}\``,
       primitive(token.value),
       primitive(dark.get(token.path)),
       token.description,
     ]);
-    const listed = rows(readme).filter(([first]) => first?.includes('.'));
+    const listed = ['Semantic colours', 'Semantic shadows']
+      .flatMap((heading) => rows(under(readme, heading)))
+      .filter(([first]) => first?.includes('.'));
     assert.deepEqual(listed, expected);
   });
 
@@ -92,22 +126,30 @@ describe('token lists', () => {
     assert.deepEqual(uses('dark'), uses('light'));
   });
 
-  test('README.md lists every primitive, with its hex', () => {
-    const header = readme.split('\n').find((line) => line.startsWith('| Step'));
+  test('README.md lists every colour primitive, with its hex', () => {
+    const section = under(readme, 'Colour primitives');
+    const header = section.split('\n').find((line) => line.startsWith('| Step'));
     const scales = [...(header ?? '').matchAll(/`(color\.\w+)`/g)].map(([, scale]) => scale ?? '');
     const listed = new Map(
-      rows(readme)
+      rows(section)
         .filter(([first]) => /^`\d+`$/.test(first ?? ''))
         .flatMap(([step, ...cells]) =>
           cells.map((cell, i): [string, string] => [`${scales[i]}.${step?.slice(1, -1)}`, cell.slice(1, -1)]),
         ),
     );
-    for (const [, path, hex] of readme.matchAll(/`(color\.[a-z]+(?:-[a-z]+)*)` is `(#\w{6})`/g)) {
+    for (const [, path, hex] of section.matchAll(/`(color\.[a-z]+(?:-[a-z]+)*)` is `(#\w{6})`/g)) {
       listed.set(path ?? '', hex ?? '');
     }
-    const primitives = files.filter((file) => file.layer === 'primitives').flatMap(flatten);
-    const expected = new Map(primitives.map((token) => [token.path, color(token.path).hex]));
+    const colors = primitiveTokens.filter((token) => token.type === 'color');
+    const expected = new Map(colors.map((token) => [token.path, color(token.path).hex]));
     assert.deepEqual([...listed].sort(), [...expected].sort());
+  });
+
+  test('README.md lists every shadow primitive, with its layers and its description', () => {
+    const shadows = primitiveTokens.filter((token) => token.type === 'shadow');
+    assert.ok(shadows.length > 0, 'no shadow primitive');
+    const expected = shadows.map((token) => [`\`${token.path}\``, layersText(token.value), token.description]);
+    assert.deepEqual(rows(under(readme, 'Shadow primitives')), expected);
   });
 
   test('docs/naming.md lists every semantic role', () => {

@@ -10,6 +10,7 @@ import {
   checkResolver,
   checkScales,
   checkSchema,
+  checkShadows,
   checkTypes,
   checkUnsupported,
   type Issue,
@@ -248,6 +249,100 @@ describe('colors', () => {
       file('primitives', { color: { $type: 'color', neon: oklch(0.7, 0.4, 150, '#00ff00') } }),
     ]);
     assert.deepEqual(messages(issues), ['color.neon: is outside the sRGB gamut']);
+  });
+
+  test('rejects an alpha outside 0 to 1', () => {
+    const value = { colorSpace: 'oklch', components: [0, 0, 'none'], alpha: 1.5, hex: '#000000' };
+    const issues = checkColors([file('primitives', { color: { $type: 'color', veil: { $value: value } } })]);
+    assert.deepEqual(messages(issues), ['color.veil: has an alpha of 1.5; alpha goes from 0 to 1']);
+  });
+});
+
+/** A px dimension. */
+const px = (value: number) => ({ value, unit: 'px' });
+
+/** One shadow layer of translucent black. */
+const layer = (alpha: number, x: number, y: number, blur: number, spread: number) => ({
+  color: { colorSpace: 'oklch', components: [0, 0, 'none'], alpha, hex: '#000000' },
+  offsetX: px(x),
+  offsetY: px(y),
+  blur: px(blur),
+  spread: px(spread),
+});
+
+const shadows = (tokens: Record<string, unknown>) =>
+  file('primitives', { shadow: { $type: 'shadow', ...tokens } }, 'tokens/primitives/shadow.tokens.json');
+
+describe('shadows', () => {
+  test('accepts an array of layers, a single layer and a negative spread', () => {
+    const issues = checkShadows([
+      shadows({
+        200: { $value: [layer(0.16, 0, 12, 24, -4), layer(0.1, 0, 4, 8, -2)] },
+        inner: { $value: { ...layer(0.1, 0, 1, 2, 0), inset: true } },
+      }),
+    ]);
+    assert.deepEqual(issues, []);
+  });
+
+  test('leaves a semantic reference to the layers rule', () => {
+    const roles = semantic({ shadow: { $type: 'shadow', low: { $value: '{shadow.100}' } } });
+    assert.deepEqual(checkShadows([roles]), []);
+  });
+
+  test('holds the colour of each layer to the rules of a colour token', () => {
+    const issues = checkShadows([
+      shadows({
+        100: {
+          $value: [
+            { ...layer(0.1, 0, 1, 3, 0), color: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#000000' } },
+            { ...layer(0.06, 0, 1, 2, 0), color: '{color.black}' },
+            { ...layer(1.2, 0, 1, 2, 0) },
+            { ...layer(0.1, 0, 1, 2, 0), color: { colorSpace: 'oklch', components: [0, 0, 'none'], alpha: 0.1 } },
+          ],
+        },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'shadow.100: layer 1: color is written in srgb; colours are written in oklch',
+      'shadow.100: layer 2: color is not a DTCG colour object (colorSpace, three components, optional alpha and hex)',
+      'shadow.100: layer 3: color has an alpha of 1.2; alpha goes from 0 to 1',
+      'shadow.100: layer 4: color has no hex fallback (expected #000000)',
+    ]);
+  });
+
+  test('rejects a dimension that is not in px, malformed, or a negative blur', () => {
+    const issues = checkShadows([
+      shadows({
+        100: {
+          $value: [
+            { ...layer(0.1, 0, 1, 3, 0), offsetY: { value: 0.1, unit: 'rem' } },
+            { ...layer(0.1, 0, 1, 3, 0), spread: 2 },
+            layer(0.1, 0, 1, -3, 0),
+          ],
+        },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'shadow.100: layer 1: offsetY is in rem; shadows are written in px',
+      'shadow.100: layer 2: spread is not a DTCG dimension (a number value and a unit)',
+      'shadow.100: layer 3: blur is -3px; a blur is never negative',
+    ]);
+  });
+
+  test('rejects an empty array, a layer that is not an object, an unknown property and a wrong inset', () => {
+    const issues = checkShadows([
+      shadows({
+        none: { $value: [] },
+        ref: { $value: ['{shadow.100}'] },
+        odd: { $value: { ...layer(0.1, 0, 1, 3, 0), opacity: 0.5, inset: 'yes' } },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'shadow.none: has no layer: a shadow holds one shadow object or an array of them',
+      'shadow.ref: layer 1 is not a shadow object (color, offsetX, offsetY, blur, spread, optional inset)',
+      'shadow.odd: the shadow has an unknown property, opacity',
+      'shadow.odd: the shadow: inset is neither true nor false',
+    ]);
   });
 });
 

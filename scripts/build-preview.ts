@@ -2,12 +2,14 @@
  * Builds `dist/index.html`: every semantic token in light and dark mode, on the page background of
  * its mode, with the primitive it points to; then every colour primitive as a swatch, with its
  * hex, its OKLCH value and its contrast against black and white text. A translucent colour has no
- * contrast of its own: it veils half of a pattern and shows its opacity instead. Tokens only, no
+ * contrast of its own: it veils half of a pattern and shows its opacity instead. A shadow lifts the
+ * surface of a mode over its page; the shadow primitives come last, in both modes. Tokens only, no
  * component: those belong to the apps. Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrast, formatRatio, grade, isColorValue, isOpaque, toColor, type ColorValue } from '../src/color.ts';
+import { isShadowValue, shadowLayers, type ShadowLayer } from '../src/shadow.ts';
 import { flatten, indexTokens, loadTokenFiles, MODES, resolve, scopes, type Mode, type Token } from '../src/tokens.ts';
 
 type ColorToken = Token & { value: ColorValue };
@@ -208,6 +210,47 @@ function promise(mode: Mode, path: string): string {
   return '';
 }
 
+/** The layers of a shadow token. */
+function layersOf(token: Token): ShadowLayer[] {
+  if (!isShadowValue(token.value)) throw new Error(`${token.path} is not a shadow`);
+  return shadowLayers(token.value) as ShadowLayer[];
+}
+
+/** A shadow for CSS: its layers, comma-separated, each colour with its alpha. */
+const boxShadow = (layers: ShadowLayer[]) =>
+  layers
+    .map((layer) => {
+      const lengths = [layer.offsetX, layer.offsetY, layer.blur, layer.spread].map(
+        (dimension) => `${dimension.value}${dimension.unit}`,
+      );
+      return `${layer.inset ? 'inset ' : ''}${lengths.join(' ')} ${paint(layer.color)}`;
+    })
+    .join(', ');
+
+/** The layers of a shadow, one line each: x, y, blur and spread in px, then the colour's opacity. */
+const layerLines = (layers: ShadowLayer[]) =>
+  layers
+    .map((layer) => {
+      const [x, y, blur, spread] = [layer.offsetX, layer.offsetY, layer.blur, layer.spread].map((d) => d.value);
+      const title = `Offset ${x} ${y}, blur ${blur}, spread ${spread}, ${layer.color.hex ?? ''} at ${opacity(layer.color)} opacity${layer.inset ? ', inset' : ''}`;
+      return `<span class="layer" title="${escape(title)}">${x} ${y} ${blur} ${spread} ${opacity(layer.color)}</span>`;
+    })
+    .join('<br>');
+
+/** A card filled with the surface of a mode, lifted by a shadow, on the page of that mode. */
+const raised = (mode: Mode, layers: ShadowLayer[]) =>
+  `<div class="specimen raised"><span class="card" style="background:${inMode(mode, 'background.surface').css};box-shadow:${escape(boxShadow(layers))}"></span></div>`;
+
+/** A semantic shadow in one mode: the card it lifts, the primitive it points to and its layers. */
+function shadowCell(mode: Mode, path: string): string {
+  const modeIndex = modeIndexes.get(mode);
+  const token = modeIndex?.get(path);
+  if (!modeIndex || !token) throw new Error(`The preview needs ${path} in ${mode} mode`);
+  const target = resolve(modeIndex, token);
+  const layers = layersOf(target);
+  return `<td class="${mode}"><div class="cell">${raised(mode, layers)}<div class="value"><span>${escape(name(target))}</span><br>${layerLines(layers)}</div></div></td>`;
+}
+
 function tokenCell(mode: Mode, path: string): string {
   const { hex, primitive } = inMode(mode, path);
   const ratio = promise(mode, path);
@@ -230,7 +273,7 @@ ${semanticTokens
   .filter((token) => token.path.startsWith(`${family}.`))
   .map(
     (token) =>
-      `      <tr><th scope="row"><span class="token">${escape(token.path)}</span>${escape(token.description ?? '')}</th>${MODES.map((mode) => tokenCell(mode, token.path)).join('')}</tr>`,
+      `      <tr><th scope="row"><span class="token">${escape(token.path)}</span>${escape(token.description ?? '')}</th>${MODES.map((mode) => (token.type === 'shadow' ? shadowCell : tokenCell)(mode, token.path)).join('')}</tr>`,
   )
   .join('\n')}
     </tbody>
@@ -243,7 +286,7 @@ const semanticSection =
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour.</p>
   ${familyTables}
 </section>
 <h2 class="part">Colour primitives</h2>`;
@@ -256,6 +299,31 @@ const modeColors = MODES.map((mode) => {
   .tokens .${mode} .value span { color: ${value('content.primary')}; }`;
 }).join('\n');
 
+// Shadow primitives, each lifting the surface of both modes.
+const shadowTokens = files.flatMap(flatten).filter((token) => token.type === 'shadow');
+const shadowGroup = files.map((file) => file.json['shadow']).find((group) => typeof group === 'object');
+const shadowDescription = (shadowGroup as Record<string, unknown> | undefined)?.['$description'];
+
+const shadowSection =
+  shadowTokens.length === 0 || semanticTokens.length === 0
+    ? ''
+    : `<section aria-labelledby="shadows">
+  <h2 id="shadows" class="part">Shadow primitives</h2>
+  ${typeof shadowDescription === 'string' ? `<p>${escape(shadowDescription)}</p>` : ''}
+  <p>Each shadow lifts a card of <code>background.surface</code> over <code>background.page</code>, in both modes, so the light shadows can be seen fading on the dark page. Its layers read x, y, blur and spread in px, then the opacity of their colour.</p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="shadows"><table class="tokens">
+    <thead><tr><th scope="col">Token</th>${MODES.map((mode) => `<th scope="col" class="${mode}">${mode === 'light' ? 'Light' : 'Dark'}</th>`).join('')}</tr></thead>
+    <tbody>
+${shadowTokens
+  .map(
+    (token) =>
+      `      <tr><th scope="row"><span class="token">${escape(token.path)}</span>${escape(token.description ?? '')}</th>${MODES.map((mode) => `<td class="${mode}"><div class="cell">${raised(mode, layersOf(token))}<div class="value">${layerLines(layersOf(token))}</div></div></td>`).join('')}</tr>`,
+  )
+  .join('\n')}
+    </tbody>
+  </table></div>
+</section>`;
+
 const hex = (path: string) => escape(color(path).hex ?? '');
 
 const html = `<!doctype html>
@@ -263,7 +331,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colour tokens · Osakard Studio foundation</title>
+<title>Design tokens · Osakard Studio foundation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -320,6 +388,10 @@ ${modeColors}
   .block { flex: none; width: 56px; height: 56px; }
   .letters { font: 600 48px/1 'Barlow Condensed', sans-serif; }
   .line { flex: 1 1 0; }
+  .specimen.raised { height: 120px; justify-content: center; }
+  .card { flex: none; width: 112px; height: 64px; }
+  .raised + .value { width: 152px; }
+  .layer { white-space: nowrap; }
   .value { flex: none; width: 136px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
   .notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .notes li { display: grid; grid-template-columns: 18ch 1fr; gap: 8px; }
@@ -334,7 +406,7 @@ ${modeColors}
     .tokens td, .tokens thead th:not(:first-child) { padding: 12px; }
     .cell { flex-direction: column; align-items: stretch; gap: 8px; }
     .specimen { flex: none; }
-    .value { width: auto; }
+    .value, .raised + .value { width: auto; }
   }
   @media (min-width: 720px) {
     .grid { grid-template-columns: repeat(6, 1fr); }
@@ -351,12 +423,13 @@ ${modeColors}
 <body>
 <main>
 <header>
-  <h1>Colour tokens</h1>
-  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the colour primitives, raw values that apps reach only through semantic tokens. Each primitive swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
+  <h1>Design tokens</h1>
+  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the colour and shadow primitives, raw values that apps reach only through semantic tokens. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
   <p class="meta">Generated from <code>tokens/</code>.</p>
 </header>
 ${semanticSection}
 ${sections}
+${shadowSection}
 </main>
 </body>
 </html>

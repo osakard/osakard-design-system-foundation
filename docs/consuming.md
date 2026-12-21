@@ -28,13 +28,21 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   sRGB value. The hue is `"none"` for black, white and grays. A translucent colour, such as
   `color.black-translucent`, adds `alpha`, from 0 to 1: its `hex` stays opaque, so an app that reads
   `hex` applies the alpha itself.
+- A shadow (`$type: "shadow"`) is one layer, or an array of layers drawn together on the same
+  element, as CSS draws the comma-separated layers of one `box-shadow`. DTCG allows both forms, so
+  a transformer reads both, even though the shadows here are arrays. Each layer has a `color`, an
+  `offsetX`, an `offsetY`, a `blur` and a `spread`. A translucent colour keeps an opaque `hex`, so
+  an app that reads `hex` applies the `alpha` itself. Each dimension is
+  `{ "value": n, "unit": "px" }`: CSS pixels on the web, points on Apple platforms. The spread can
+  be negative, which pulls the shadow in under the element. Where a platform's shadow has no spread
+  or blurs differently, the app's transformer adapts the values.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).
   The resolver and the semantic tokens start at `v0.1.0`; `v0.0.1` holds the primitives only.
 - `$type` is usually set on a group and inherited by every token below it.
-- A semantic token's `$value` is a curly-brace reference (`{color.gray.950}`): follow it, possibly
-  through other semantic tokens, to a primitive.
+- A semantic token's `$value` is a curly-brace reference (`{color.gray.950}`, `{shadow.100}`):
+  follow it, possibly through other semantic tokens, to a primitive.
 - Each file's `$schema` names the official DTCG 2025.10 schema, so an editor or validator can check
   it.
 

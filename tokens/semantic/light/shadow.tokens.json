@@ -1,0 +1,15 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Shadows that lift an element above the page, on background.surface.",
+    "low": {
+      "$value": "{shadow.100}",
+      "$description": "Slightly raised: a hovered card, a menu, a sticky header."
+    },
+    "high": {
+      "$value": "{shadow.200}",
+      "$description": "Far above the page: a modal, a sheet."
+    }
+  }
+}

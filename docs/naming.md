@@ -9,7 +9,8 @@ rules marked **checked**.
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
 - Names are in English.
 - A name never carries a value (`gold-ffde59`), a platform (`ios-`, `css-`) or a unit (`-px`).
-- Primitives are named after what they are: a hue and a step (`color.lilac.500`).
+- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a step
+  (`shadow.100`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
   after their colour (`content.black`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
@@ -24,8 +25,13 @@ rules marked **checked**.
 | `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
 | `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
 | `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
+| `shadow`     | Shadows that lift an element         | `low`, `high`                                                                                                                                                                                    |
 
-The [README](../README.md#semantic-colours) says what each one is for and the primitive it points to.
+The README says what each one is for and the primitive it points to:
+[colours](../README.md#semantic-colours) and [shadows](../README.md#semantic-shadows).
+
+`shadow` has two sizes, named after how far the element rises: `low` for an element slightly raised
+over what it covers, `high` for one far above the page.
 
 ## Primitive paths
 
@@ -40,6 +46,13 @@ The [README](../README.md#semantic-colours) says what each one is for and the pr
 | `red`    | 50 to 950          |
 | `green`  | 50 to 950          |
 | `lilac`  | 50 to 950          |
+
+`shadow.<step>`, from the smallest and faintest to the largest and strongest: `shadow.100` and
+`shadow.200` for light mode, `shadow.300` and `shadow.400`, the same shadows with darker layers, for
+dark mode.
+
+Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
+size (`shadow.low`) is a semantic token.
 
 ## Why steps from 50 to 950
 
