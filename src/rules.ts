@@ -12,10 +12,12 @@ import {
   toHex,
   type ColorValue,
 } from './color.ts';
-import { DIMENSION_UNIT, isDimension, SHADOW_DIMENSIONS, SHADOW_PROPERTIES, shadowLayers } from './shadow.ts';
+import { SHADOW_DIMENSIONS, SHADOW_PROPERTIES, shadowLayers } from './shadow.ts';
 import {
+  DIMENSION_UNIT,
   flatten,
   indexTokens,
+  isDimensionValue,
   isObject,
   isReference,
   MODES,
@@ -39,6 +41,15 @@ export interface Issue {
 
 /** The steps of every colour scale, lightest first. */
 export const SCALE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+
+/** The scales whose numeric steps hold their value: step `N` is `N` / 100 × 4 px. */
+export const DIMENSION_SCALES = ['space', 'radius'];
+
+/** The value of step 100 of a dimension scale, in px: `space.100` is 4 px, `space.400` 16 px. */
+export const STEP_100 = 4;
+
+/** The value in px of a numeric step of a dimension scale: `400` gives 16. */
+export const stepValue = (step: string) => (Number(step) * STEP_100) / 100;
 
 /** Group and token names: kebab-case words, or a scale step. */
 const NAME = /^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|\d+)$/;
@@ -307,7 +318,7 @@ export function checkShadows(files: TokenFile[]): Issue[] {
         if (color) report(`${where}: color ${color}`);
         for (const key of SHADOW_DIMENSIONS) {
           const dimension = layer[key];
-          if (!isDimension(dimension)) {
+          if (!isDimensionValue(dimension)) {
             report(`${where}: ${key} is not a DTCG dimension (a number value and a unit)`);
           } else if (dimension.unit !== DIMENSION_UNIT) {
             report(`${where}: ${key} is in ${dimension.unit}; shadows are written in ${DIMENSION_UNIT}`);
@@ -365,8 +376,53 @@ export function checkScales(files: TokenFile[]): Issue[] {
 }
 
 /**
+ * Every literal dimension is a DTCG dimension object in px, never negative, and a numeric step of
+ * the space and radius scales holds its value: step `N` is `N` / 100 × 4 px, so a step and its value
+ * never drift apart. A named step, such as `radius.full`, holds any value. As for colours, the
+ * official schema cannot check a value whose `$type` is inherited from a group.
+ */
+export function checkDimensions(files: TokenFile[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const file of files) {
+    for (const token of flatten(file)) {
+      if (token.type !== 'dimension' || isReference(token.value)) continue;
+      const at = { file: token.file, path: token.path };
+      if (!isDimensionValue(token.value)) {
+        issues.push({ rule: 'dimension', ...at, message: 'is not a DTCG dimension object (a number and a unit)' });
+        continue;
+      }
+      const { value, unit } = token.value;
+      if (unit !== DIMENSION_UNIT) {
+        issues.push({
+          rule: 'dimension',
+          ...at,
+          message: `is in ${unit}; dimensions are written in ${DIMENSION_UNIT}`,
+        });
+        continue;
+      }
+      if (value < 0) {
+        issues.push({ rule: 'dimension', ...at, message: `is ${value} px; a dimension is never negative` });
+        continue;
+      }
+      const segments = token.path.split('.');
+      const [group = '', step = ''] = segments;
+      const numericStep = segments.length === 2 && DIMENSION_SCALES.includes(group) && /^\d+$/.test(step);
+      if (numericStep && value !== stepValue(step)) {
+        issues.push({
+          rule: 'dimension',
+          ...at,
+          message: `is ${value} px; step ${step} is ${step} / 100 × ${STEP_100} px, so ${stepValue(step)} px`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+/**
  * Light and dark declare the same semantic tokens, with the same types, so a component never
- * meets a token that exists in one mode only.
+ * meets a token that exists in one mode only. Only colours change with the mode: a semantic token
+ * of any other type, such as a padding or a corner, points to the same reference in both.
  */
 export function checkModes(files: TokenFile[]): Issue[] {
   const semantic = files.filter((file) => file.mode !== undefined);
@@ -402,6 +458,16 @@ export function checkModes(files: TokenFile[]): Issue[] {
             rule: 'modes',
             ...at,
             message: `is a ${token.type} token in ${mode}, a ${twin.type} token in ${other}`,
+          });
+        } else if (
+          mode === MODES[0] &&
+          token.type !== 'color' &&
+          JSON.stringify(twin.value) !== JSON.stringify(token.value)
+        ) {
+          issues.push({
+            rule: 'modes',
+            ...at,
+            message: `points to ${String(token.value)} in ${mode}, ${String(twin.value)} in ${other}; only colours change with the mode`,
           });
         }
       }
@@ -595,6 +661,7 @@ export function validate(files: TokenFile[], resolver?: ResolverFile): Issue[] {
       checkColors,
       checkShadows,
       checkScales,
+      checkDimensions,
       checkModes,
       checkContrast,
     ].flatMap((rule) => rule(files)),

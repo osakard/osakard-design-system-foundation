@@ -11,7 +11,13 @@
           "$ref": "primitives/color.tokens.json"
         },
         {
+          "$ref": "primitives/radius.tokens.json"
+        },
+        {
           "$ref": "primitives/shadow.tokens.json"
+        },
+        {
+          "$ref": "primitives/space.tokens.json"
         }
       ]
     }
@@ -25,7 +31,13 @@
             "$ref": "semantic/light/color.tokens.json"
           },
           {
+            "$ref": "semantic/light/corner.tokens.json"
+          },
+          {
             "$ref": "semantic/light/shadow.tokens.json"
+          },
+          {
+            "$ref": "semantic/light/space.tokens.json"
           }
         ],
         "dark": [
@@ -33,7 +45,13 @@
             "$ref": "semantic/dark/color.tokens.json"
           },
           {
+            "$ref": "semantic/dark/corner.tokens.json"
+          },
+          {
             "$ref": "semantic/dark/shadow.tokens.json"
+          },
+          {
+            "$ref": "semantic/dark/space.tokens.json"
           }
         ]
       },

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "corner": {
+    "$type": "dimension",
+    "$description": "Corner radius of an element.",
+    "small": {
+      "$value": "{radius.100}",
+      "$description": "Badges and tags."
+    },
+    "medium": {
+      "$value": "{radius.200}",
+      "$description": "Buttons and fields."
+    },
+    "large": {
+      "$value": "{radius.400}",
+      "$description": "Cards, modals and sheets."
+    },
+    "full": {
+      "$value": "{radius.full}",
+      "$description": "Pills and avatars."
+    }
+  }
+}

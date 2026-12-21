@@ -36,6 +36,11 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   `{ "value": n, "unit": "px" }`: CSS pixels on the web, points on Apple platforms. The spread can
   be negative, which pulls the shadow in under the element. Where a platform's shadow has no spread
   or blurs differently, the app's transformer adapts the values.
+- A dimension, a space or a radius, is `{ "value": 16, "unit": "px" }`. A px is a CSS pixel on the
+  web and a point on Apple platforms. On the web, an app may convert it to rem: 16 px is 1 rem at
+  the default text size. The app's transformer does the conversion; the tokens stay in px.
+- Padding, spacing and corner tokens point to the same primitive in both modes: only colours change
+  with the mode.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).

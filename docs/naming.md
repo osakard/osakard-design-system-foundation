@@ -7,12 +7,16 @@ rules marked **checked**.
 
 - **Checked.** Every segment is lowercase kebab-case (`new-feature`) or a scale step (`300`).
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
+- **Checked.** A space or radius step holds its value: step 100 is 4 px, and step N is N / 100 × 4
+  px (`space.400` is 16 px).
 - Names are in English.
-- A name never carries a value (`gold-ffde59`), a platform (`ios-`, `css-`) or a unit (`-px`).
-- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a step
-  (`shadow.100`).
+- A name never carries a value (`gold-ffde59`, `space-16`), a platform (`ios-`, `css-`) or a unit
+  (`-px`).
+- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a scale and a
+  step (`space.400`, `radius.200`, `shadow.100`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
-  after their colour (`content.black`).
+  after their colour (`content.black`). Padding, spacing and corners take a size as their role,
+  from `x-small` to `large`, plus `full` for a corner (`padding.medium`, `corner.full`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
   under it: `background.accent` already holds a value.
 
@@ -26,9 +30,13 @@ rules marked **checked**.
 | `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
 | `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
 | `shadow`     | Shadows that lift an element         | `low`, `high`                                                                                                                                                                                    |
+| `padding`    | Space inside an element              | `small`, `medium`, `large`                                                                                                                                                                       |
+| `spacing`    | Space between elements               | `x-small`, `small`, `medium`, `large`                                                                                                                                                            |
+| `corner`     | Corner radius of an element          | `small`, `medium`, `large`, `full`                                                                                                                                                               |
 
 The README says what each one is for and the primitive it points to:
-[colours](../README.md#semantic-colours) and [shadows](../README.md#semantic-shadows).
+[colours](../README.md#semantic-colours), [shadows](../README.md#semantic-shadows) and
+[spacing and corners](../README.md#spacing-and-corners).
 
 `shadow` has two sizes, named after how far the element rises: `low` for an element slightly raised
 over what it covers, `high` for one far above the page.
@@ -54,6 +62,13 @@ dark mode.
 Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
 size (`shadow.low`) is a semantic token.
 
+`space.<step>` and `radius.<step>`, plus the single token `radius.full`.
+
+| Scale    | Steps                                                         |
+| -------- | ------------------------------------------------------------- |
+| `space`  | `0`, `100`, `200`, `300`, `400`, `600`, `800`, `1200`, `1600` |
+| `radius` | `100`, `200`, `400`, `full`                                   |
+
 ## Why steps from 50 to 950
 
 The scale is the one most designers and developers already know: 50 is almost white, 950 almost
@@ -69,6 +84,22 @@ deletes, removes or cancels for good, a filled call to action with its hover and
 `danger` is a status: a message about danger or an error, with its subtle fill and its text. A
 Delete button takes `background.destructive`; a message that warns of what it deletes takes
 `background.danger`.
+
+## Why numbered primitives and named sizes
+
+Primitives are numbered and semantic tokens are named by size, the way a colour step such as
+`yellow.300` gets a role such as `background.accent`.
+
+- **A primitive is a step of a scale.** Most layouts on the web and on Apple platforms are built on
+  a 4 px grid, so step 100 is 4 px and step N is N / 100 × 4 px: `space.400` is 16 px, and the
+  validator checks it. Three digits leave room between steps, the way the colour steps do:
+  `space.050` (2 px) or `space.500` (20 px) can join the scale later without renaming a token.
+- **A semantic token is what a component reads.** `small`, `medium` and `large` say how much space
+  or rounding a component takes, and a size can point to another step later without renaming it.
+  Padding is the space inside an element, spacing the space between elements, and a corner the
+  radius of an element's corners.
+- **A name never carries its value.** `space.400` is a position on the scale, not 400 px nor 16 px,
+  and `padding.medium` stays `padding.medium` whatever step it points to.
 
 ## Why lilac
 
