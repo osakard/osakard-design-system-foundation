@@ -112,7 +112,7 @@ Primitives are numbered and semantic tokens are named by size, the way a colour 
 ## Why stroke and border-width
 
 The width of a line is a scale of its own, apart from `space`: a border is not the space around an
-element, and 1 px and 2 px do not belong on a spacing scale. It is named `stroke`, the word design
+element, even though its steps follow the same 4 px rule. It is named `stroke`, the word design
 tools use for the line drawn along the edge of a shape, so that it does not take the root `border`.
 
 `border` already holds the colours of borders (`border.default`, `border.focus`), and a colour and

@@ -28,9 +28,10 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   sRGB value. The hue is `"none"` for black, white and grays. A translucent colour, such as
   `color.black-translucent`, adds `alpha`, from 0 to 1: its `hex` stays opaque, so an app that reads
   `hex` applies the alpha itself.
-- A dimension, a space, a radius or a stroke, is `{ "value": 16, "unit": "px" }`. A px is a CSS pixel on the
-  web and a point on Apple platforms. On the web, an app may convert it to rem: 16 px is 1 rem at
-  the default text size. The app's transformer does the conversion; the tokens stay in px.
+- A dimension, a space, a radius or a stroke, is `{ "value": 16, "unit": "px" }`. A px is a CSS
+  pixel on the web and a point on Apple platforms. On the web, an app may convert a space or a
+  radius to rem: 16 px is 1 rem at the default text size. A stroke stays in px, since 1 px as a rem
+  can round to nothing. The app's transformer does the conversion; the tokens stay in px.
 - A shadow (`$type: "shadow"`) is one layer, or an array of layers drawn together on the same
   element, as CSS draws the comma-separated layers of one `box-shadow`. DTCG allows both forms, so
   a transformer reads both, even though the shadows here are arrays. Each layer has a `color`, an

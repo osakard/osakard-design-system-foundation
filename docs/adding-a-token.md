@@ -48,8 +48,8 @@
    }
    ```
 
-   Write a dimension (a space, a radius or a stroke) as a number and a unit, always `px`. A numeric step
-   holds its value: step 100 is 4 px, and step N is N / 100 × 4 px.
+   Write a dimension (a space, a radius or a stroke) as a number and a unit, always `px`. A
+   numeric step holds its value: step 100 is 4 px, and step N is N / 100 × 4 px.
 
    ```json
    "400": {

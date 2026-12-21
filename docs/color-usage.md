@@ -76,7 +76,7 @@ The keyboard focus ring is two bands drawn outside the control, in this order:
 1. `border.focus-inner`, dark, `border-width.thick` wide, against the control.
 2. `border.focus`, gold, `border-width.thick` wide, around it.
 
-Each band is 2 px wide: a CSS pixel on the web and a point on Apple platforms
+A px is a CSS pixel on the web and a point on Apple platforms
 ([reading a dimension](consuming.md#reading-the-token-files)). The dark band carries the ring on
 a light surface, where gold alone gives 1.3:1, and separates it from a gold button. The gold band
 carries it on a dark surface. The bands are 14.9:1 apart, so one of them always reaches 3:1 on a

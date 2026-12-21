@@ -213,8 +213,11 @@ function specimen(mode: Mode, path: string): string {
   if (path.startsWith('content.')) {
     return `<div class="specimen">${block}<span class="letters" style="color:${hex}">Aa</span></div>`;
   }
-  const weight = path.startsWith('border.focus') ? 2 : 1;
-  return `<div class="specimen">${block}<span class="line" style="height:${weight}px;background:${hex}"></span></div>`;
+  const width = path.startsWith('border.focus') ? 'border-width.thick' : 'border-width.thin';
+  const stroke = resolve(modeIndexes.get(mode) ?? new Map(), semantic(width));
+  if (!isDimensionValue(stroke.value)) throw new Error(`${width} does not resolve to a dimension`);
+  const weight = `${stroke.value.value}px`;
+  return `<div class="specimen">${block}<span class="line" style="height:${weight};background:${hex}"></span></div>`;
 }
 
 /** The contrast a token promises, when it promises one. */
@@ -373,6 +376,13 @@ function dimensionFamily(token: Token): string {
   return group;
 }
 
+/** A semantic token by its path, as the first mode holds it. */
+function semantic(path: string): Token {
+  const token = modeIndexes.get(MODES[0])?.get(path);
+  if (!token) throw new Error(`The preview needs ${path}`);
+  return token;
+}
+
 /** The primitive a padding, spacing, corner or border-width token resolves to, the same in every mode. */
 function dimensionTarget(token: Token): DimensionToken {
   const scale = DIMENSION_FAMILIES[dimensionFamily(token)];
@@ -469,7 +479,7 @@ const strokeList = `<ul class="strokes" role="list">
 ${strokeTokens
   .map(
     (token) =>
-      `  <li class="stroke"><code class="name">${escape(token.path)}</code><span class="size">${label(token)}</span><span class="line" style="height:${px(token)}"></span>${use(token)}</li>`,
+      `  <li class="stroke"><code class="name">${escape(token.path)}</code><span class="size">${label(token)}</span><span class="stroke-line" style="height:${px(token)}"></span>${use(token)}</li>`,
   )
   .join('\n')}
 </ul>`;
@@ -608,7 +618,7 @@ ${modeColors}
   .strokes { margin: 0; padding: 0; list-style: none; }
   .stroke { display: grid; grid-template-columns: 10ch 7ch 80px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
   .stroke .name { font-weight: 600; font-size: 13px; }
-  .line { display: block; background: var(--accent); }
+  .stroke-line { display: block; background: var(--accent); }
   @media (max-width: 719px) {
     body { padding: 32px 16px; }
     .tokens { min-width: 0; }
