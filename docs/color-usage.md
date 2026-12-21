@@ -47,16 +47,12 @@ carries a word or an icon, never its colour alone.
 - Hover needs a pointer. A touch screen goes from rest to pressed.
 - A disabled control has no token: the whole control goes to 40% opacity.
 
-## Inverse surface and scrim
+## Scrim
 
-- `background.inverse` is the opposite of the page: dark in light mode, light in dark mode. It is for
-  small elements that float over the page for a moment, such as a tooltip or a toast, never for a
-  section of a screen. Text and icons on it take `content.inverse` (17.0:1 in light mode, 17.3:1 in
-  dark mode).
-- `background.scrim` is the veil between a modal sheet or dialog and the screen behind it: black at
-  50% opacity, in both modes. It covers the whole screen under the modal and dims it; nothing is
-  drawn on it. Its contrast depends on what lies under it, so it has no contrast pair, and the
-  modal above it keeps its own surface.
+`background.scrim` is the veil between a modal sheet or dialog and the screen behind it: black at
+50% opacity, in both modes. It covers the whole screen under the modal and dims it; nothing is drawn
+on it. Its contrast depends on what lies under it, so it has no contrast pair, and the modal above
+it keeps its own surface.
 
 ## Focus
 

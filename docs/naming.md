@@ -19,11 +19,11 @@ rules marked **checked**.
 
 `<family>.<role>`, the same in light and dark modes.
 
-| Family       | Holds                                | Roles                                                                                                                                                                                                       |
-| ------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `inverse`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
-| `content`    | Text and icons                       | `primary`, `secondary`, `inverse`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
-| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                                 |
+| Family       | Holds                                | Roles                                                                                                                                                                                            |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `background` | Fills                                | `page`, `surface`, `surface-highlighted`, `scrim`, `accent`, `accent-hover`, `accent-pressed`, `destructive`, `destructive-hover`, `destructive-pressed`, `success`, `warning`, `danger`, `info` |
+| `content`    | Text and icons                       | `primary`, `secondary`, `on-accent`, `on-destructive`, `success`, `warning`, `danger`, `info`                                                                                                    |
+| `border`     | Borders, dividers and the focus ring | `default`, `strong`, `focus`, `focus-inner`                                                                                                                                                      |
 
 The [README](../README.md#semantic-colours) says what each one is for and the primitive it points to.
 

@@ -44,7 +44,6 @@ give the primitive it points to, without its `color.` prefix.
 | `background.page`                | `gray.50`           | `gray.950`          | Background of the whole screen.                                                           |
 | `background.surface`             | `white`             | `gray.900`          | Cards, sheets and panels on the page.                                                     |
 | `background.surface-highlighted` | `gray.100`          | `gray.800`          | A tappable row, card or secondary button on background.surface, while hovered or pressed. |
-| `background.inverse`             | `gray.900`          | `gray.100`          | Tooltips and toasts: the opposite of the page. Takes content.inverse.                     |
 | `background.scrim`               | `black-translucent` | `black-translucent` | The veil that dims the screen behind a modal sheet or dialog.                             |
 | `background.accent`              | `yellow.300`        | `yellow.300`        | OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent.       |
 | `background.accent-hover`        | `yellow.400`        | `yellow.400`        | The gold call to action under a pointer. Takes content.on-accent.                         |
@@ -63,7 +62,6 @@ give the primitive it points to, without its `color.` prefix.
 | ------------------------ | ------------ | ------------ | -------------------------------------------------------------------------- |
 | `content.primary`        | `gray.950`   | `gray.50`    | Main text and icons.                                                       |
 | `content.secondary`      | `gray.600`   | `gray.400`   | Supporting text and icons: captions, hints, metadata.                      |
-| `content.inverse`        | `gray.50`    | `gray.950`   | Text and icons on background.inverse.                                      |
 | `content.on-accent`      | `gray.950`   | `gray.950`   | Text and icons on background.accent and its hover and pressed states.      |
 | `content.on-destructive` | `white`      | `white`      | Text and icons on background.destructive and its hover and pressed states. |
 | `content.success`        | `green.700`  | `green.400`  | Text and icons that report a success.                                      |
@@ -82,8 +80,8 @@ give the primitive it points to, without its `color.` prefix.
 
 Text on its background, `border.strong` on the neutral backgrounds and the two bands of the focus
 ring are checked for contrast in both modes on every pull request (WCAG 2.1 AA).
-[Colour usage](docs/color-usage.md) covers the states, the focus ring, destructive actions, the
-inverse surface and the scrim.
+[Colour usage](docs/color-usage.md) covers the states, the focus ring, destructive actions and the
+scrim.
 
 ## Colour primitives
 

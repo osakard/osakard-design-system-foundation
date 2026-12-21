@@ -396,7 +396,6 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ),
   ...ACCENTS.map((background) => ({ foreground: 'content.on-accent', background, minimum: TEXT })),
   ...DESTRUCTIVES.map((background) => ({ foreground: 'content.on-destructive', background, minimum: TEXT })),
-  { foreground: 'content.inverse', background: 'background.inverse', minimum: TEXT },
   ...STATUSES.flatMap((s) => [
     { foreground: `content.${s}`, background: `background.${s}`, minimum: TEXT },
     { foreground: 'content.primary', background: `background.${s}`, minimum: TEXT },

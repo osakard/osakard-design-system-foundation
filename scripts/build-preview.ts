@@ -144,7 +144,6 @@ const SCRIM_TOKEN = 'background.scrim';
 const FILLS: Record<string, { fill: string; label: string }> = {
   'content.on-accent': { fill: 'background.accent', label: 'gold' },
   'content.on-destructive': { fill: 'background.destructive', label: 'red' },
-  'content.inverse': { fill: 'background.inverse', label: 'inverse' },
 };
 
 /** The final colour of a semantic token in one mode, and the primitive it points to. */

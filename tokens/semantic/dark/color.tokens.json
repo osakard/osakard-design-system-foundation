@@ -15,10 +15,6 @@
       "$value": "{color.gray.800}",
       "$description": "A tappable row, card or secondary button on background.surface, while hovered or pressed."
     },
-    "inverse": {
-      "$value": "{color.gray.100}",
-      "$description": "Tooltips and toasts: the opposite of the page. Takes content.inverse."
-    },
     "scrim": {
       "$value": "{color.black-translucent}",
       "$description": "The veil that dims the screen behind a modal sheet or dialog."
@@ -74,10 +70,6 @@
     "secondary": {
       "$value": "{color.gray.400}",
       "$description": "Supporting text and icons: captions, hints, metadata."
-    },
-    "inverse": {
-      "$value": "{color.gray.950}",
-      "$description": "Text and icons on background.inverse."
     },
     "on-accent": {
       "$value": "{color.gray.950}",
