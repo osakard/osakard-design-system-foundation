@@ -30,8 +30,7 @@ The [README](../README.md#semantic-colours) says what each one is for and the pr
 ## Primitive paths
 
 `color.<hue>.<step>`, plus the single tokens `color.black`, `color.white` and
-`color.black-translucent`. A translucent primitive is named after the opaque colour it starts from,
-with the `-translucent` suffix; its opacity is in its value, never in its name.
+`color.black-translucent`.
 
 | Hue      | Steps              |
 | -------- | ------------------ |

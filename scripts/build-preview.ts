@@ -2,7 +2,7 @@
  * Builds `dist/index.html`: every semantic token in light and dark mode, on the page background of
  * its mode, with the primitive it points to; then every colour primitive as a swatch, with its
  * hex, its OKLCH value and its contrast against black and white text. A translucent colour has no
- * contrast of its own: it is shown over a pattern, with its opacity instead. Tokens only, no
+ * contrast of its own: it veils half of a pattern and shows its opacity instead. Tokens only, no
  * component: those belong to the apps. Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -57,11 +57,14 @@ function paint(value: ColorValue): string {
 /** The opacity of a colour, as a percentage. */
 const opacity = (value: ColorValue) => `${Math.round((value.alpha ?? 1) * 100)}%`;
 
-/** A translucent primitive, over a checkerboard of black and white so that both show through it. */
+/**
+ * A translucent primitive over the right half of a checkerboard of black and white: the bare pattern
+ * sits next to the veiled one.
+ */
 function translucentSwatch(token: ColorToken): string {
   const [l, c, h] = oklch(token.value);
   return `<li class="swatch faint translucent">
-  <span class="veil" style="background:linear-gradient(${paint(token.value)}, ${paint(token.value)}), var(--checks)" aria-hidden="true"></span>
+  <span class="veil" style="background:linear-gradient(90deg, transparent 50%, ${paint(token.value)} 50%), var(--checks)" aria-hidden="true"></span>
   <p class="name"><code>${escape(name(token))}</code></p>
   <dl>
     <dt class="visually-hidden">Hex</dt><dd class="hex"><code>${escape(token.value.hex ?? '')}</code></dd>
@@ -94,6 +97,7 @@ function swatch(token: ColorToken): string {
 </li>`;
 }
 
+/** Groups by scale; the single tokens (`black`, `white`...) share the group without a scale, `''`. */
 const groups = new Map<string, { description: string | undefined; tokens: ColorToken[] }>();
 for (const file of files) {
   const scales = (file.json['color'] ?? {}) as Record<string, Record<string, unknown>>;
@@ -101,12 +105,11 @@ for (const file of files) {
     if (token.type !== 'color' || !isColorValue(token.value)) continue;
     const segments = token.path.split('.');
     const scale = segments.length > 2 ? (segments[1] ?? '') : '';
-    const title = scale || 'black and white';
-    if (!groups.has(title)) {
+    if (!groups.has(scale)) {
       const description = scale ? scales[scale]?.['$description'] : undefined;
-      groups.set(title, { description: typeof description === 'string' ? description : undefined, tokens: [] });
+      groups.set(scale, { description: typeof description === 'string' ? description : undefined, tokens: [] });
     }
-    groups.get(title)?.tokens.push(token as ColorToken);
+    groups.get(scale)?.tokens.push(token as ColorToken);
   }
 }
 
@@ -120,8 +123,12 @@ function notes(tokens: Token[]): string {
 }
 
 const sections = [...groups]
-  .map(([title, group]) => {
-    const id = `group-${title.replaceAll(' ', '-')}`;
+  .map(([scale, group]) => {
+    // The single tokens are headed by their names: `black, white and black-translucent`.
+    const names = group.tokens.map(name);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}` : (names[0] ?? '');
+    const title = scale || list;
+    const id = `group-${scale || 'single'}`;
     return `<section aria-labelledby="${id}">
   <h3 id="${id}">${escape(title)}</h3>
   ${group.description ? `<p>${escape(group.description)}</p>` : ''}

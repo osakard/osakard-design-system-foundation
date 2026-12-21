@@ -15,7 +15,8 @@ It holds the colours today: primitives, and semantic tokens in light and dark mo
 shape and motion come next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
-tokens in both modes, then every primitive with its OKLCH value and its text contrast.
+tokens in both modes, then every primitive with its OKLCH value and its text contrast, or its
+opacity when it is translucent.
 
 ## Principles
 
