@@ -1,12 +1,13 @@
 /**
  * Builds `dist/index.html`: every semantic token in light and dark mode, on the page background of
  * its mode, with the primitive it points to; then every colour primitive as a swatch, with its
- * hex, its OKLCH value and its contrast against black and white text. Tokens only, no component:
- * those belong to the apps. Generated from the token files, so it is never stale.
+ * hex, its OKLCH value and its contrast against black and white text. A translucent colour has no
+ * contrast of its own: it is shown over a pattern, with its opacity instead. Tokens only, no
+ * component: those belong to the apps. Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { contrast, formatRatio, grade, isColorValue, toColor, type ColorValue } from '../src/color.ts';
+import { contrast, formatRatio, grade, isColorValue, isOpaque, toColor, type ColorValue } from '../src/color.ts';
 import { flatten, indexTokens, loadTokenFiles, MODES, resolve, scopes, type Mode, type Token } from '../src/tokens.ts';
 
 type ColorToken = Token & { value: ColorValue };
@@ -47,7 +48,33 @@ function oklch(value: ColorValue): [string, string, string] {
 /** The token path without the `color.` prefix: `gray.50`. */
 const name = (token: Token) => token.path.replace(/^color\./, '');
 
+/** A colour for CSS: its hex fallback, with the alpha channel of a translucent colour. */
+function paint(value: ColorValue): string {
+  if (isOpaque(value)) return escape(value.hex ?? '');
+  return escape(toColor(value).to('srgb').toString({ format: 'hex', collapse: false }).toLowerCase());
+}
+
+/** The opacity of a colour, as a percentage. */
+const opacity = (value: ColorValue) => `${Math.round((value.alpha ?? 1) * 100)}%`;
+
+/** A translucent primitive, over a checkerboard of black and white so that both show through it. */
+function translucentSwatch(token: ColorToken): string {
+  const [l, c, h] = oklch(token.value);
+  return `<li class="swatch faint translucent">
+  <span class="veil" style="background:linear-gradient(${paint(token.value)}, ${paint(token.value)}), var(--checks)" aria-hidden="true"></span>
+  <p class="name"><code>${escape(name(token))}</code></p>
+  <dl>
+    <dt class="visually-hidden">Hex</dt><dd class="hex"><code>${escape(token.value.hex ?? '')}</code></dd>
+    <dt class="visually-hidden">OKLCH</dt>
+    <dd class="oklch"><span><abbr title="Lightness">L</abbr> ${l}</span><span><abbr title="Chroma">C</abbr> ${c}</span><span><abbr title="Hue">H</abbr> ${h}</span></dd>
+    <dt class="visually-hidden">Opacity</dt>
+    <dd class="ratio">${opacity(token.value)} opacity</dd>
+  </dl>
+</li>`;
+}
+
 function swatch(token: ColorToken): string {
+  if (!isOpaque(token.value)) return translucentSwatch(token);
   const onBlack = contrast(token.value, BLACK);
   const onWhite = contrast(token.value, WHITE);
   const blackText = onBlack >= onWhite;
@@ -111,30 +138,50 @@ const modeIndexes = new Map<Mode, Map<string, Token>>(
 const semanticTokens = allFiles.filter((file) => file.mode === MODES[0]).flatMap(flatten);
 
 const PAGE_TOKEN = 'background.page';
-const ACCENT_TOKEN = 'background.accent';
+const SCRIM_TOKEN = 'background.scrim';
+
+/** The text tokens made for one fill, shown on it rather than on the page; and how to name it. */
+const FILLS: Record<string, { fill: string; label: string }> = {
+  'content.on-accent': { fill: 'background.accent', label: 'gold' },
+  'content.on-destructive': { fill: 'background.destructive', label: 'red' },
+  'content.inverse': { fill: 'background.inverse', label: 'inverse' },
+};
 
 /** The final colour of a semantic token in one mode, and the primitive it points to. */
-function inMode(mode: Mode, path: string): { value: ColorValue; hex: string; primitive: string } {
+function inMode(mode: Mode, path: string): { value: ColorValue; hex: string; css: string; primitive: string } {
   const modeIndex = modeIndexes.get(mode);
   const token = modeIndex?.get(path);
   if (!modeIndex || !token) throw new Error(`The preview needs ${path} in ${mode} mode`);
   const target = resolve(modeIndex, token);
   if (!isColorValue(target.value)) throw new Error(`${path} does not resolve to a colour`);
-  return { value: target.value, hex: escape(target.value.hex ?? ''), primitive: escape(name(target)) };
+  return {
+    value: target.value,
+    hex: escape(target.value.hex ?? ''),
+    css: paint(target.value),
+    primitive: escape(name(target)),
+  };
 }
 
 const against = (mode: Mode, path: string, ground: string) =>
   `${formatRatio(contrast(inMode(mode, path).value, inMode(mode, ground).value))}:1`;
 
-/** A token as a flat colour; text also as two letters, borders also as a line. */
+/**
+ * A token as a flat colour; text also as two letters, borders also as a line. A translucent fill
+ * covers the right half of a checkerboard of the surface and the gold, which shows through it.
+ */
 function specimen(mode: Mode, path: string): string {
-  const { hex, primitive } = inMode(mode, path);
+  const { value, hex, css, primitive } = inMode(mode, path);
   // A colour identical to the page would vanish: a dashed edge marks where it is.
   const edge = primitive === inMode(mode, PAGE_TOKEN).primitive ? ' same' : '';
+  if (!isOpaque(value)) {
+    const under = `repeating-conic-gradient(${inMode(mode, 'background.surface').css} 0 25%, ${inMode(mode, 'background.accent').css} 0 50%) 0 0 / 16px 16px`;
+    return `<div class="specimen" style="background:linear-gradient(90deg, transparent 50%, ${css} 50%), ${under}"></div>`;
+  }
   if (path.startsWith('background.')) return `<div class="specimen${edge}" style="background:${hex}"></div>`;
-  if (path === 'content.on-accent') {
-    const ground = inMode(mode, ACCENT_TOKEN).hex;
-    return `<div class="specimen on-accent" style="background:${ground}"><span class="block" style="background:${hex}"></span><span class="letters" style="color:${hex}">Aa</span></div>`;
+  const own = FILLS[path];
+  if (own) {
+    const ground = inMode(mode, own.fill).hex;
+    return `<div class="specimen on-fill" style="background:${ground}"><span class="block" style="background:${hex}"></span><span class="letters" style="color:${hex}">Aa</span></div>`;
   }
   const block = `<span class="block${edge}" style="background:${hex}"></span>`;
   if (path.startsWith('content.')) {
@@ -146,7 +193,9 @@ function specimen(mode: Mode, path: string): string {
 
 /** The contrast a token promises, when it promises one. */
 function promise(mode: Mode, path: string): string {
-  if (path === 'content.on-accent') return `${against(mode, path, ACCENT_TOKEN)} on gold`;
+  const own = FILLS[path];
+  if (own) return `${against(mode, path, own.fill)} on ${own.label}`;
+  if (path === SCRIM_TOKEN) return `${opacity(inMode(mode, path).value)} opacity`;
   if (path.startsWith('content.') || path === 'border.strong') return `${against(mode, path, PAGE_TOKEN)} on page`;
   if (path === 'border.focus') return `${against(mode, path, 'border.focus-inner')} on inner`;
   if (path === 'border.focus-inner') return `${against(mode, path, 'border.focus')} on focus`;
@@ -158,6 +207,10 @@ function tokenCell(mode: Mode, path: string): string {
   const ratio = promise(mode, path);
   return `<td class="${mode}"><div class="cell">${specimen(mode, path)}<div class="value"><span>${primitive}</span><br>${hex}${ratio && `<br>${ratio}`}</div></div></td>`;
 }
+
+/** The text tokens of FILLS, as a list for prose: `a, b and c`. */
+const fillPaths = Object.keys(FILLS).map((path) => `<code>${escape(path)}</code>`);
+const onFills = `${fillPaths.slice(0, -1).join(', ')} and ${fillPaths.at(-1) ?? ''}`;
 
 const families = [...new Set(semanticTokens.map((token) => token.path.split('.')[0] ?? ''))];
 
@@ -184,7 +237,7 @@ const semanticSection =
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode, and <code>content.on-accent</code> on the gold.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it.</p>
   ${familyTables}
 </section>
 <h2 class="part">Colour primitives</h2>`;
@@ -217,6 +270,7 @@ const html = `<!doctype html>
     --border: ${hex('color.gray.200')};
     --outline: ${hex('color.gray.500')};
     --muted: ${hex('color.gray.700')};
+    --checks: repeating-conic-gradient(var(--black) 0 25%, var(--white) 0 50%) 0 0 / 12px 12px;
   }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 48px 32px; background: var(--page); color: var(--black); font: 14px/1.5 Inter, system-ui, sans-serif; }
@@ -232,6 +286,8 @@ const html = `<!doctype html>
   .grid { display: grid; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
   .swatch { padding: 10px 12px; border: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
   .swatch.faint { box-shadow: inset 0 0 0 1px var(--outline); }
+  .swatch.translucent { background: var(--page); color: var(--black); }
+  .veil { display: block; align-self: stretch; grid-column: 1 / -1; height: 32px; }
   .swatch p, .swatch dl, .swatch dd { margin: 0; }
   .swatch dl { display: contents; }
   .name { font-weight: 600; font-size: 13px; }
@@ -253,14 +309,14 @@ const html = `<!doctype html>
 ${modeColors}
   .cell { display: flex; align-items: center; gap: 20px; }
   .specimen { flex: 1 1 0; height: 80px; display: flex; align-items: center; gap: 20px; }
-  .specimen.on-accent { padding: 0 12px; }
+  .specimen.on-fill { padding: 0 12px; }
   .same { outline: 1px dashed var(--outline); outline-offset: -1px; }
   .block { flex: none; width: 56px; height: 56px; }
   .letters { font: 600 48px/1 'Barlow Condensed', sans-serif; }
   .line { flex: 1 1 0; }
   .value { flex: none; width: 136px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
   .notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-  .notes li { display: grid; grid-template-columns: 10ch 1fr; gap: 8px; }
+  .notes li { display: grid; grid-template-columns: 18ch 1fr; gap: 8px; }
   .notes code { font-weight: 600; }
   @media (max-width: 719px) {
     body { padding: 32px 16px; }

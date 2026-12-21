@@ -20,18 +20,43 @@ Yellow is the brand accent and never means warning.
 The status fills are subtle, and warning and danger stay close to each other: a message always
 carries a word or an icon, never its colour alone.
 
+## Destructive actions
+
+`destructive` is an action, `danger` is the status of a message
+([why both](naming.md#why-destructive-and-danger)):
+
+- A filled button that deletes, removes or cancels for good takes `background.destructive` and its
+  states, with `content.on-destructive` on it. It is white text on red, 5.4:1 at rest.
+- The same action drawn as text, a link or an outlined button, takes `content.danger`.
+- A message about the risk or the error takes `background.danger` and `content.danger`, never the
+  destructive fill.
+
 ## States
 
-| Element                                    | Rest                 | Hover                            | Pressed                          |
-| ------------------------------------------ | -------------------- | -------------------------------- | -------------------------------- |
-| Gold call to action                        | `background.accent`  | `background.accent-hover`        | `background.accent-pressed`      |
-| Row, card or secondary button on a surface | `background.surface` | `background.surface-highlighted` | `background.surface-highlighted` |
+| Element                                    | Rest                     | Hover                            | Pressed                          |
+| ------------------------------------------ | ------------------------ | -------------------------------- | -------------------------------- |
+| Gold call to action                        | `background.accent`      | `background.accent-hover`        | `background.accent-pressed`      |
+| Destructive button, such as Delete         | `background.destructive` | `background.destructive-hover`   | `background.destructive-pressed` |
+| Row, card or secondary button on a surface | `background.surface`     | `background.surface-highlighted` | `background.surface-highlighted` |
 
 - Only what can be tapped takes a state: a price on gold keeps `background.accent`.
 - Gold darkens in both modes, because it is a light colour with dark text on it.
+- The destructive red darkens in both modes too: white text on it goes from 5.4:1 to 7.2:1 and
+  9.6:1.
 - Neutral fills have one state: one more step of gray would take status text below 4.5:1.
 - Hover needs a pointer. A touch screen goes from rest to pressed.
 - A disabled control has no token: the whole control goes to 40% opacity.
+
+## Inverse surface and scrim
+
+- `background.inverse` is the opposite of the page: dark in light mode, light in dark mode. It is for
+  small elements that float over the page for a moment, such as a tooltip or a toast, never for a
+  section of a screen. Text and icons on it take `content.inverse` (17.0:1 in light mode, 17.3:1 in
+  dark mode).
+- `background.scrim` is the veil between a modal sheet or dialog and the screen behind it: black at
+  50% opacity, in both modes. It covers the whole screen under the modal and dims it; nothing is
+  drawn on it. Its contrast depends on what lies under it, so it has no contrast pair, and the
+  modal above it keeps its own surface.
 
 ## Focus
 
@@ -64,8 +89,12 @@ Every step reaches WCAG 2.1 AA (4.5:1) with black or white text. The switch happ
 | `lilac`  | 500              | 600             |
 
 So the bright anchors take black text: white on `lilac.500` (4.4:1) or `red.500` (4.1:1) fails AA
-for normal text and passes only for large text (24 px, or 18.66 px bold). A semantic
-token for a red or lilac fill with white text would point to step 600. `gray.500` takes white text only: black on it gives 4.49:1.
+for normal text and passes only for large text (24 px, or 18.66 px bold). That is why
+`background.destructive`, a red fill with white text, points to `red.600`; a lilac fill with white
+text would point to step 600 too. `gray.500` takes white text only: black on it gives 4.49:1.
+
+`color.black-translucent` is not in these tables: a translucent colour has no contrast of its own,
+since what lies under it shows through.
 
 ## A colour as text
 

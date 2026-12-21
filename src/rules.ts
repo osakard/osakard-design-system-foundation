@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { Ajv, type ErrorObject, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
-import { AUTHORING_SPACE, contrast, formatRatio, inSrgbGamut, isColorValue, lightness, toHex } from './color.ts';
+import {
+  AUTHORING_SPACE,
+  contrast,
+  formatRatio,
+  inSrgbGamut,
+  isColorValue,
+  isOpaque,
+  lightness,
+  toHex,
+  type ColorValue,
+} from './color.ts';
 import {
   flatten,
   indexTokens,
@@ -366,6 +376,7 @@ const FOCUS_BANDS = 9;
 /** The neutral fills that text and meaningful borders sit on. */
 const NEUTRALS = ['background.page', 'background.surface', 'background.surface-highlighted'];
 const ACCENTS = ['background.accent', 'background.accent-hover', 'background.accent-pressed'];
+const DESTRUCTIVES = ['background.destructive', 'background.destructive-hover', 'background.destructive-pressed'];
 const STATUSES = ['success', 'warning', 'danger', 'info'];
 
 /** A semantic token, the one it must stand out from, and the minimum contrast. */
@@ -384,6 +395,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     NEUTRALS.map((background) => ({ foreground, background, minimum: TEXT })),
   ),
   ...ACCENTS.map((background) => ({ foreground: 'content.on-accent', background, minimum: TEXT })),
+  ...DESTRUCTIVES.map((background) => ({ foreground: 'content.on-destructive', background, minimum: TEXT })),
+  { foreground: 'content.inverse', background: 'background.inverse', minimum: TEXT },
   ...STATUSES.flatMap((s) => [
     { foreground: `content.${s}`, background: `background.${s}`, minimum: TEXT },
     { foreground: 'content.primary', background: `background.${s}`, minimum: TEXT },
@@ -392,30 +405,52 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { foreground: 'border.focus', background: 'border.focus-inner', minimum: FOCUS_BANDS },
 ];
 
-/** The contrast of a pair in one mode, or undefined when a token is missing or does not resolve. */
-export function pairContrast(index: Map<string, Token>, pair: ContrastPair): number | undefined {
+/** The final colours of a pair in one mode, or undefined when a token is missing or does not resolve. */
+function pairColors(index: Map<string, Token>, pair: ContrastPair): [ColorValue, ColorValue] | undefined {
   const foreground = index.get(pair.foreground);
   const background = index.get(pair.background);
   if (!foreground || !background) return undefined;
   try {
     const a = resolve(index, foreground).value;
     const b = resolve(index, background).value;
-    return isColorValue(a) && isColorValue(b) ? contrast(a, b) : undefined;
+    return isColorValue(a) && isColorValue(b) ? [a, b] : undefined;
   } catch {
     return undefined;
   }
 }
 
-/** Every pair of CONTRAST_PAIRS reaches its minimum, in every mode. */
+/**
+ * The contrast of a pair in one mode, or undefined when a token is missing, does not resolve, or
+ * is translucent: the contrast of a translucent colour depends on what lies under it.
+ */
+export function pairContrast(index: Map<string, Token>, pair: ContrastPair): number | undefined {
+  const colors = pairColors(index, pair);
+  return colors?.every(isOpaque) ? contrast(...colors) : undefined;
+}
+
+/** Every pair of CONTRAST_PAIRS is opaque and reaches its minimum, in every mode. */
 export function checkContrast(files: TokenFile[]): Issue[] {
   const issues: Issue[] = [];
   for (const scope of scopes(files)) {
     if (scope.mode === undefined) continue;
     const index = indexTokens(scope.files);
     for (const pair of CONTRAST_PAIRS) {
-      const ratio = pairContrast(index, pair);
-      if (ratio === undefined || ratio >= pair.minimum) continue;
+      const colors = pairColors(index, pair);
+      if (!colors) continue;
       const token = index.get(pair.foreground) as Token;
+      // Contrast ignores alpha: a translucent token would pass as if it were opaque.
+      const translucent = [pair.foreground, pair.background][colors.findIndex((value) => !isOpaque(value))];
+      if (translucent) {
+        issues.push({
+          rule: 'contrast',
+          file: token.file,
+          path: pair.foreground,
+          message: `on ${pair.background}: ${translucent} is translucent in ${scope.mode} mode, so its contrast depends on what lies under it`,
+        });
+        continue;
+      }
+      const ratio = contrast(...colors);
+      if (ratio >= pair.minimum) continue;
       issues.push({
         rule: 'contrast',
         file: token.file,

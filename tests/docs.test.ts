@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
-import { AA_NORMAL_TEXT, contrast, isColorValue, type ColorValue } from '../src/color.ts';
+import { AA_NORMAL_TEXT, contrast, isColorValue, isOpaque, type ColorValue } from '../src/color.ts';
 import { CONTRAST_PAIRS, pairContrast, SCALE_STEPS } from '../src/rules.ts';
 import { flatten, indexTokens, loadTokenFiles, scopes, type Mode } from '../src/tokens.ts';
 
@@ -33,9 +33,10 @@ const readable = (scale: string, against: ColorValue) =>
   SCALE_STEPS.filter((step) => contrast(color(`color.${scale}.${step}`), against) >= AA_NORMAL_TEXT);
 
 describe('docs/color-usage.md', () => {
-  test('every step reaches AA with black or white text', () => {
+  test('every opaque primitive reaches AA with black or white text', () => {
     for (const token of index.values()) {
-      if (!isColorValue(token.value)) continue;
+      // What shows through a translucent colour decides its contrast: the guide leaves it out.
+      if (!isColorValue(token.value) || !isOpaque(token.value)) continue;
       const best = Math.max(contrast(token.value, BLACK), contrast(token.value, WHITE));
       assert.ok(best >= AA_NORMAL_TEXT, `${token.path} reaches ${best.toFixed(2)} at best`);
     }
@@ -101,7 +102,7 @@ describe('token lists', () => {
           cells.map((cell, i): [string, string] => [`${scales[i]}.${step?.slice(1, -1)}`, cell.slice(1, -1)]),
         ),
     );
-    for (const [, path, hex] of readme.matchAll(/`(color\.(?:black|white))` is `(#\w{6})`/g)) {
+    for (const [, path, hex] of readme.matchAll(/`(color\.[a-z]+(?:-[a-z]+)*)` is `(#\w{6})`/g)) {
       listed.set(path ?? '', hex ?? '');
     }
     const primitives = files.filter((file) => file.layer === 'primitives').flatMap(flatten);

@@ -39,30 +39,37 @@ give the primitive it points to, without its `color.` prefix.
 
 ### `background`
 
-| Token                            | Light        | Dark         | Use                                                                                       |
-| -------------------------------- | ------------ | ------------ | ----------------------------------------------------------------------------------------- |
-| `background.page`                | `gray.50`    | `gray.950`   | Background of the whole screen.                                                           |
-| `background.surface`             | `white`      | `gray.900`   | Cards, sheets and panels on the page.                                                     |
-| `background.surface-highlighted` | `gray.100`   | `gray.800`   | A tappable row, card or secondary button on background.surface, while hovered or pressed. |
-| `background.accent`              | `yellow.300` | `yellow.300` | OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent.       |
-| `background.accent-hover`        | `yellow.400` | `yellow.400` | The gold call to action under a pointer. Takes content.on-accent.                         |
-| `background.accent-pressed`      | `yellow.500` | `yellow.500` | The gold call to action while pressed. Takes content.on-accent.                           |
-| `background.success`             | `green.100`  | `green.950`  | Subtle fill of a message about success.                                                   |
-| `background.warning`             | `orange.100` | `orange.950` | Subtle fill of a message about a warning.                                                 |
-| `background.danger`              | `red.100`    | `red.950`    | Subtle fill of a message about danger or an error.                                        |
-| `background.info`                | `lilac.100`  | `lilac.950`  | Subtle fill of a message about information.                                               |
+| Token                            | Light               | Dark                | Use                                                                                       |
+| -------------------------------- | ------------------- | ------------------- | ----------------------------------------------------------------------------------------- |
+| `background.page`                | `gray.50`           | `gray.950`          | Background of the whole screen.                                                           |
+| `background.surface`             | `white`             | `gray.900`          | Cards, sheets and panels on the page.                                                     |
+| `background.surface-highlighted` | `gray.100`          | `gray.800`          | A tappable row, card or secondary button on background.surface, while hovered or pressed. |
+| `background.inverse`             | `gray.900`          | `gray.100`          | Tooltips and toasts: the opposite of the page. Takes content.inverse.                     |
+| `background.scrim`               | `black-translucent` | `black-translucent` | The veil that dims the screen behind a modal sheet or dialog.                             |
+| `background.accent`              | `yellow.300`        | `yellow.300`        | OSAKARD gold: the primary call to action, a price, a gain. Takes content.on-accent.       |
+| `background.accent-hover`        | `yellow.400`        | `yellow.400`        | The gold call to action under a pointer. Takes content.on-accent.                         |
+| `background.accent-pressed`      | `yellow.500`        | `yellow.500`        | The gold call to action while pressed. Takes content.on-accent.                           |
+| `background.destructive`         | `red.600`           | `red.600`           | Fill of a destructive action, such as a Delete button. Takes content.on-destructive.      |
+| `background.destructive-hover`   | `red.700`           | `red.700`           | The destructive action under a pointer. Takes content.on-destructive.                     |
+| `background.destructive-pressed` | `red.800`           | `red.800`           | The destructive action while pressed. Takes content.on-destructive.                       |
+| `background.success`             | `green.100`         | `green.950`         | Subtle fill of a message about success.                                                   |
+| `background.warning`             | `orange.100`        | `orange.950`        | Subtle fill of a message about a warning.                                                 |
+| `background.danger`              | `red.100`           | `red.950`           | Subtle fill of a message about danger or an error.                                        |
+| `background.info`                | `lilac.100`         | `lilac.950`         | Subtle fill of a message about information.                                               |
 
 ### `content`
 
-| Token               | Light        | Dark         | Use                                                                   |
-| ------------------- | ------------ | ------------ | --------------------------------------------------------------------- |
-| `content.primary`   | `gray.950`   | `gray.50`    | Main text and icons.                                                  |
-| `content.secondary` | `gray.600`   | `gray.400`   | Supporting text and icons: captions, hints, metadata.                 |
-| `content.on-accent` | `gray.950`   | `gray.950`   | Text and icons on background.accent and its hover and pressed states. |
-| `content.success`   | `green.700`  | `green.400`  | Text and icons that report a success.                                 |
-| `content.warning`   | `orange.700` | `orange.400` | Text and icons that warn.                                             |
-| `content.danger`    | `red.600`    | `red.400`    | Text and icons for an error or a destructive action.                  |
-| `content.info`      | `lilac.600`  | `lilac.300`  | Text and icons that inform, and links.                                |
+| Token                    | Light        | Dark         | Use                                                                        |
+| ------------------------ | ------------ | ------------ | -------------------------------------------------------------------------- |
+| `content.primary`        | `gray.950`   | `gray.50`    | Main text and icons.                                                       |
+| `content.secondary`      | `gray.600`   | `gray.400`   | Supporting text and icons: captions, hints, metadata.                      |
+| `content.inverse`        | `gray.50`    | `gray.950`   | Text and icons on background.inverse.                                      |
+| `content.on-accent`      | `gray.950`   | `gray.950`   | Text and icons on background.accent and its hover and pressed states.      |
+| `content.on-destructive` | `white`      | `white`      | Text and icons on background.destructive and its hover and pressed states. |
+| `content.success`        | `green.700`  | `green.400`  | Text and icons that report a success.                                      |
+| `content.warning`        | `orange.700` | `orange.400` | Text and icons that warn.                                                  |
+| `content.danger`         | `red.600`    | `red.400`    | Text and icons for an error or a destructive action.                       |
+| `content.info`           | `lilac.600`  | `lilac.300`  | Text and icons that inform, and links.                                     |
 
 ### `border`
 
@@ -75,11 +82,13 @@ give the primitive it points to, without its `color.` prefix.
 
 Text on its background, `border.strong` on the neutral backgrounds and the two bands of the focus
 ring are checked for contrast in both modes on every pull request (WCAG 2.1 AA).
-[Colour usage](docs/color-usage.md) covers the states and the focus ring.
+[Colour usage](docs/color-usage.md) covers the states, the focus ring, destructive actions, the
+inverse surface and the scrim.
 
 ## Colour primitives
 
-`color.black` is `#000000` and `color.white` is `#ffffff`. The six scales, each built around its
+`color.black` is `#000000` and `color.white` is `#ffffff`. `color.black-translucent` is `#000000`
+with an `alpha` of 0.5: black at 50% opacity, for the scrim. The six scales, each built around its
 anchor:
 
 | Step  | `color.gray` | `color.yellow` | `color.orange` | `color.red` | `color.green` | `color.lilac` |

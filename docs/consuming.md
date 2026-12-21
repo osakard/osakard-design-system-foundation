@@ -25,7 +25,9 @@ The foundation ships JSON only. Each app turns it into its own platform code.
 
 - A colour is `{ "colorSpace": "oklch", "components": [L, C, H], "hex": "#rrggbb" }`. Platforms
   that support OKLCH (CSS `oklch()`) can use the components; others use `hex`, the exact 8-bit
-  sRGB value. The hue is `"none"` for black, white and grays. A translucent colour adds `alpha`.
+  sRGB value. The hue is `"none"` for black, white and grays. A translucent colour, such as
+  `color.black-translucent`, adds `alpha`, from 0 to 1: its `hex` stays opaque, so an app that reads
+  `hex` applies the alpha itself.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).
