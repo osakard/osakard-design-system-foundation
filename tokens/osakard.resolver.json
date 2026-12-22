@@ -21,6 +21,9 @@
         },
         {
           "$ref": "primitives/stroke.tokens.json"
+        },
+        {
+          "$ref": "primitives/typography.tokens.json"
         }
       ]
     }
@@ -44,6 +47,9 @@
           },
           {
             "$ref": "semantic/light/space.tokens.json"
+          },
+          {
+            "$ref": "semantic/light/typography.tokens.json"
           }
         ],
         "dark": [
@@ -61,6 +67,9 @@
           },
           {
             "$ref": "semantic/dark/space.tokens.json"
+          },
+          {
+            "$ref": "semantic/dark/typography.tokens.json"
           }
         ]
       },

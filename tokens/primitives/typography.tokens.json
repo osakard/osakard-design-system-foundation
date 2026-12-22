@@ -1,0 +1,98 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "font-family": {
+    "$type": "fontFamily",
+    "$description": "The two typefaces, each with its fallbacks. A native app reads the first name only; the others are fallbacks for the web.",
+    "barlow-condensed": {
+      "$value": ["Barlow Condensed", "Arial Narrow", "sans-serif"],
+      "$description": "Condensed and set in capitals: titles and labels."
+    },
+    "inter": {
+      "$value": ["Inter", "system-ui", "sans-serif"],
+      "$description": "Running text."
+    }
+  },
+  "font-weight": {
+    "$type": "fontWeight",
+    "$description": "Weights, named with the words DTCG gives them.",
+    "regular": {
+      "$value": 400
+    },
+    "semi-bold": {
+      "$value": 600
+    }
+  },
+  "font-size": {
+    "$type": "dimension",
+    "$description": "Text size scale, on the same rule as space, radius and stroke. Step 100 is 4 px, and step N is N / 100 × 4 px: font-size.350 is 14 px.",
+    "300": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "350": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "400": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "500": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "600": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "800": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "1200": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "line-height": {
+    "$type": "number",
+    "$description": "Line heights, as ratios of the text size. Step N is N / 100: line-height.150 is 1.5 times the text size.",
+    "125": {
+      "$value": 1.25
+    },
+    "150": {
+      "$value": 1.5
+    }
+  },
+  "letter-spacing": {
+    "$type": "dimension",
+    "$description": "Space added between letters.",
+    "normal": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "wide": {
+      "$value": {
+        "value": 0.5,
+        "unit": "px"
+      },
+      "$description": "Opens up capitals set at a small size, as in labels."
+    }
+  }
+}

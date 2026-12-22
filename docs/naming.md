@@ -8,23 +8,27 @@ rules marked **checked**.
 - **Checked.** Every segment is lowercase kebab-case (`new-feature`) or a scale step (`300`),
   without a leading zero (`50`, not `050`).
 - **Checked.** A colour scale has exactly eleven steps, `50` to `950`, each darker than the one before.
-- **Checked.** A space, radius or stroke step holds its value: step 100 is 4 px, and step N is
-  N / 100 × 4 px (`space.400` is 16 px, `stroke.25` is 1 px).
+- **Checked.** A space, radius, stroke or font-size step holds its value: step 100 is 4 px, and step N
+  is N / 100 × 4 px (`space.400` is 16 px, `stroke.25` is 1 px).
+- **Checked.** A line-height step holds its ratio: step N is N / 100 (`line-height.150` is 1.5).
 - Names are in English.
 - A name never carries a value (`gold-ffde59`, `space-16`), a platform (`ios-`, `css-`) or a unit
   (`-px`).
-- Primitives are named after what they are: a hue and a step (`color.lilac.500`), or a scale and a
-  step (`space.400`, `radius.200`, `stroke.25`, `shadow.100`).
+- Primitives are named after what they are: a hue and a step (`color.lilac.500`), a scale and a
+  step (`space.400`, `radius.200`, `stroke.25`, `shadow.100`), or a scale and a word
+  (`font-family.inter`, `font-weight.semi-bold`).
 - Semantic tokens are named after what they do: a family and a role (`content.primary`), never
   after their colour (`content.black`). Padding, spacing and corners take a size as their role,
   from `x-small` to `large`, plus `full` for a corner (`padding.medium`, `corner.full`). Border
-  widths take a weight, `thin` or `thick` (`border-width.thin`).
+  widths take a weight, `thin` or `thick` (`border-width.thin`). Typography takes the role of the
+  text, then a size when the role has several (`typography.caption`, `typography.body.medium`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
   under it: `background.accent` already holds a value.
 
 ## Semantic paths
 
-`<family>.<role>`, the same in light and dark modes.
+`<family>.<role>`, the same in light and dark modes. A typography role may add a size:
+`typography.<role>.<size>`.
 
 | Family         | Holds                                                    | Roles                                                                                                                                                                                            |
 | -------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -36,11 +40,12 @@ rules marked **checked**.
 | `spacing`      | Space between elements                                   | `x-small`, `small`, `medium`, `large`                                                                                                                                                            |
 | `corner`       | Corner radius of an element                              | `small`, `medium`, `large`, `full`                                                                                                                                                               |
 | `border-width` | Width of a border, a divider or a band of the focus ring | `thin`, `thick`                                                                                                                                                                                  |
+| `typography`   | Text styles                                              | `display`, `heading.large`, `heading.medium`, `heading.small`, `label.large`, `label.small`, `body.large`, `body.medium`, `caption`                                                              |
 
 The README says what each one is for and the primitive it points to:
 [colours](../README.md#semantic-colours), [shadows](../README.md#semantic-shadows),
-[spacing and corners](../README.md#spacing-and-corners) and
-[border widths](../README.md#border-widths).
+[spacing and corners](../README.md#spacing-and-corners),
+[border widths](../README.md#border-widths) and [typography](../README.md#typography).
 
 `shadow` has two sizes, named after how far the element rises: `low` for an element slightly raised
 over what it covers, `high` for one far above the page.
@@ -66,14 +71,19 @@ dark mode.
 Primitives and semantic tokens share the root `shadow`: a step (`shadow.100`) is a primitive, a
 size (`shadow.low`) is a semantic token.
 
-`space.<step>`, `radius.<step>` and `stroke.<step>`. Every step is a number, except `full`, the one
-named step of `radius`.
+`<scale>.<step>` for everything else. A step is a number, except `full`, the one named step of
+`radius`, and the words of `font-family`, `font-weight` and `letter-spacing`.
 
-| Scale    | Steps                                                         |
-| -------- | ------------------------------------------------------------- |
-| `space`  | `0`, `100`, `200`, `300`, `400`, `600`, `800`, `1200`, `1600` |
-| `radius` | `100`, `200`, `400`, `full`                                   |
-| `stroke` | `25`, `50`                                                    |
+| Scale            | Steps                                                         |
+| ---------------- | ------------------------------------------------------------- |
+| `space`          | `0`, `100`, `200`, `300`, `400`, `600`, `800`, `1200`, `1600` |
+| `radius`         | `100`, `200`, `400`, `full`                                   |
+| `stroke`         | `25`, `50`                                                    |
+| `font-family`    | `barlow-condensed`, `inter`                                   |
+| `font-weight`    | `regular`, `semi-bold`                                        |
+| `font-size`      | `300`, `350`, `400`, `500`, `600`, `800`, `1200`              |
+| `line-height`    | `125`, `150`                                                  |
+| `letter-spacing` | `normal`, `wide`                                              |
 
 ## Why steps from 50 to 950
 
@@ -93,8 +103,9 @@ Delete button takes `background.destructive`; a message that warns of what it de
 
 ## Why numbered primitives and named sizes
 
-Primitives are numbered and semantic tokens are named by size, the way a colour step such as
-`yellow.300` gets a role such as `background.accent`.
+Space and radius primitives are numbered, and the semantic tokens that point to them are named by
+size, the way a colour step such as `yellow.300` gets a role such as `background.accent`. Some
+typography primitives are named with words instead ([why](#why-words-and-steps-in-typography)).
 
 - **A primitive is a step of a scale.** Most layouts on the web and on Apple platforms are built on
   a 4 px grid, so step 100 is 4 px and step N is N / 100 × 4 px: `space.400` is 16 px, and the
@@ -126,6 +137,21 @@ A border width is a weight, not a size: a component picks the line that fits its
 grows with it. `thin` (1 px) draws the edge of a field or a card and a divider. `thick` (2 px) marks
 what needs to stand out: each band of the focus ring, the border of a selected element. Two weights
 cover these roles; a weight can point to another stroke step later without renaming it.
+
+## Why words and steps in typography
+
+A text style mixes five values, and numbers for all of them would collide: in one style, 400 would be
+a size of 16 px and a regular weight. So only the two true scales are numbered. `font-size` follows
+the 4 px rule of the other dimensions, and `line-height` counts in hundredths of the text size.
+Weights take the words DTCG gives them, `regular` and `semi-bold`. Letter spacing is `normal` or
+`wide`: 0.5 px is no step of a 4 px scale. A family takes the name of its typeface.
+
+Within a role, `large`, `medium` and `small` rank the styles; they are not sizes shared by every
+role. `typography.label.small` and `typography.body.medium` are both 14 px: the smaller of the two
+labels, and the default text.
+
+The root is `typography` rather than `text`, so that nobody looks there for a text colour, which is a
+`content` token.
 
 ## Why lilac
 

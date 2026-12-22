@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { Ajv, type ErrorObject, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 import {
@@ -29,6 +30,13 @@ import {
   type Token,
   type TokenFile,
 } from './tokens.ts';
+import {
+  isFontFamilyValue,
+  LINE_HEIGHT_SCALE,
+  TYPOGRAPHY_KEYS,
+  TYPOGRAPHY_PROPERTIES,
+  type TypographyProperty,
+} from './typography.ts';
 
 /** One problem found in the token files. */
 export interface Issue {
@@ -43,7 +51,7 @@ export interface Issue {
 export const SCALE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 
 /** The scales whose numeric steps hold their value: step `N` is `N` / 100 × 4 px. */
-export const DIMENSION_SCALES = ['space', 'radius', 'stroke'];
+export const DIMENSION_SCALES = ['space', 'radius', 'stroke', 'font-size'];
 
 /** The value of step 100 of a dimension scale, in px: `space.100` is 4 px, `space.400` 16 px. */
 export const STEP_100 = 4;
@@ -208,8 +216,43 @@ export function checkNames(files: TokenFile[]): Issue[] {
 }
 
 /**
+ * What is wrong with the reference a token holds, or undefined when nothing is: it resolves,
+ * without a cycle, to a primitive, through tokens of its own type.
+ */
+function referenceProblem(index: Map<string, Token>, token: Token): string | undefined {
+  let chain;
+  try {
+    chain = resolveChain(index, token);
+  } catch (error) {
+    return (error as Error).message;
+  }
+  const target = chain[chain.length - 1] as Token;
+  if (target.layer !== 'primitives') return `resolves to ${target.path}, which is not a primitive`;
+  const mismatch = chain.find((link) => link.type && token.type && link.type !== token.type);
+  return mismatch && `is a ${token.type} token but resolves through ${mismatch.path}, a ${mismatch.type} token`;
+}
+
+/**
+ * What is wrong with the references of a typography style. Each property points to a step of its
+ * own scale: `space.400` and `font-size.400` are both dimensions, but only one is a text size.
+ */
+function styleProblems(index: Map<string, Token>, token: Token, style: Record<string, unknown>): string[] {
+  return TYPOGRAPHY_KEYS.filter((key) => key in style).flatMap((key: TypographyProperty) => {
+    const { scale, type } = TYPOGRAPHY_PROPERTIES[key];
+    const value = style[key];
+    if (!isReference(value)) return [`${key} holds a raw value; it points to a ${scale} primitive`];
+    const property = { ...token, path: `${token.path}.${key}`, type, value };
+    const problem = referenceProblem(index, property);
+    if (problem) return [`${key} ${problem}`];
+    const target = resolve(index, property).path;
+    return target.startsWith(`${scale}.`) ? [] : [`${key} points to ${target}, not to a ${scale} primitive`];
+  });
+}
+
+/**
  * Layering: primitives hold raw values only; semantic tokens hold references only, and each one
- * ends on a primitive of the same type. References resolve, without cycles.
+ * ends on a primitive of the same type. A typography style is an object of references, one per
+ * property. References resolve, without cycles.
  */
 export function checkLayers(files: TokenFile[]): Issue[] {
   const indexes = new Map(scopes(files).map((scope) => [scope.mode, indexTokens(scope.files)]));
@@ -217,39 +260,17 @@ export function checkLayers(files: TokenFile[]): Issue[] {
   for (const file of files) {
     const index = indexes.get(file.mode) ?? indexTokens(files.filter((f) => f.layer === 'primitives'));
     for (const token of flatten(file)) {
-      const at = { file: token.file, path: token.path };
-      if (token.layer === 'primitives' && isReference(token.value)) {
-        issues.push({ rule: 'layers', ...at, message: 'is a primitive, so it holds a raw value, not a reference' });
-        continue;
-      }
-      if (token.layer === 'semantic' && !isReference(token.value)) {
-        issues.push({
-          rule: 'layers',
-          ...at,
-          message: 'is a semantic token, so it points to a primitive, never to a raw value',
-        });
-        continue;
-      }
-      if (!isReference(token.value)) continue;
-      let chain;
-      try {
-        chain = resolveChain(index, token);
-      } catch (error) {
-        issues.push({ rule: 'layers', ...at, message: (error as Error).message });
-        continue;
-      }
-      const target = chain[chain.length - 1];
-      if (!target) continue;
-      if (target.layer !== 'primitives') {
-        issues.push({ rule: 'layers', ...at, message: `resolves to ${target.path}, which is not a primitive` });
-      }
-      const mismatch = chain.find((link) => link.type && token.type && link.type !== token.type);
-      if (mismatch) {
-        issues.push({
-          rule: 'layers',
-          ...at,
-          message: `is a ${token.type} token but resolves through ${mismatch.path}, a ${mismatch.type} token`,
-        });
+      const report = (message: string) => issues.push({ rule: 'layers', file: token.file, path: token.path, message });
+      const reference = isReference(token.value);
+      if (token.layer === 'primitives') {
+        if (reference) report('is a primitive, so it holds a raw value, not a reference');
+      } else if (reference) {
+        const problem = referenceProblem(index, token);
+        if (problem) report(problem);
+      } else if (token.type === 'typography' && isObject(token.value)) {
+        styleProblems(index, token, token.value).forEach(report);
+      } else {
+        report('is a semantic token, so it points to a primitive, never to a raw value');
       }
     }
   }
@@ -384,9 +405,9 @@ export function checkScales(files: TokenFile[]): Issue[] {
 
 /**
  * Every literal dimension is a DTCG dimension object in px, never negative, and a numeric step of
- * the space, radius and stroke scales holds its value: step `N` is `N` / 100 × 4 px, so a step and
- * its value never drift apart. A named step, such as `radius.full`, holds any value. As for
- * colours, the official schema cannot check a value whose `$type` is inherited from a group.
+ * the scales of DIMENSION_SCALES holds its value: step `N` is `N` / 100 × 4 px, so a step and its
+ * value never drift apart. A named step, such as `radius.full`, holds any value. As for colours,
+ * the official schema cannot check a value whose `$type` is inherited from a group.
  */
 export function checkDimensions(files: TokenFile[]): Issue[] {
   const issues: Issue[] = [];
@@ -426,13 +447,63 @@ export function checkDimensions(files: TokenFile[]): Issue[] {
   return issues;
 }
 
+/** What is wrong with the value of a font family, a font weight or a line height, if anything. */
+function textProblem(token: Token): string | undefined {
+  const { type, value } = token;
+  if (type === 'fontFamily' && !isFontFamilyValue(value)) return 'is not a font name or a list of font names';
+  if (type === 'fontWeight' && !(typeof value === 'number' && value >= 1 && value <= 1000)) {
+    return 'is not a font weight, a number from 1 to 1000';
+  }
+  const [group, step = ''] = token.path.split('.');
+  if (type !== 'number' || group !== LINE_HEIGHT_SCALE) return undefined;
+  if (typeof value !== 'number' || value <= 0) return 'is not a line height, a ratio above 0';
+  if (/^\d+$/.test(step) && value !== Number(step) / 100) {
+    return `is ${value}; step ${step} is ${step} / 100, so ${Number(step) / 100}`;
+  }
+  return undefined;
+}
+
+/**
+ * A typography style is a semantic token that holds the five properties DTCG requires and no
+ * other. Its primitives are well formed: a font family is a name or a list of names, a weight goes
+ * from 1 to 1000, and line-height step `N` is the ratio `N` / 100. As for colours, the official
+ * schema cannot check a value whose `$type` is inherited from a group.
+ */
+export function checkTypography(files: TokenFile[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const token of files.flatMap(flatten)) {
+    if (isReference(token.value)) continue;
+    const report = (message: string) =>
+      issues.push({ rule: 'typography', file: token.file, path: token.path, message });
+    if (token.type !== 'typography') {
+      const problem = textProblem(token);
+      if (problem) report(problem);
+      continue;
+    }
+    if (token.layer === 'primitives') report('is a text style, so it is a semantic token');
+    if (!isObject(token.value)) {
+      report(`is not a DTCG typography object (${TYPOGRAPHY_KEYS.join(', ')})`);
+      continue;
+    }
+    const style = token.value;
+    const missing = TYPOGRAPHY_KEYS.filter((key) => !(key in style));
+    const unknown = Object.keys(style).filter((key) => !(key in TYPOGRAPHY_PROPERTIES));
+    if (missing.length > 0) report(`has no ${missing.join(', ')}`);
+    if (unknown.length > 0) report(`has an unknown property, ${unknown.join(', ')}`);
+  }
+  return issues;
+}
+
+/** The types of the semantic tokens that may point to another primitive in dark mode. */
+const MODE_TYPES = ['color', 'shadow'];
+
 /** A token value as a message shows it: a reference as written, any other value as JSON. */
 const shown = (value: unknown) => (isReference(value) ? value : JSON.stringify(value));
 
 /**
  * Light and dark declare the same semantic tokens, with the same types, so a component never
  * meets a token that exists in one mode only. A colour or a shadow may point to another primitive
- * in dark mode; a dimension, such as a padding or a corner, points to the same reference in both.
+ * in dark mode; any other token, such as a padding or a text style, holds the same references in both.
  */
 export function checkModes(files: TokenFile[]): Issue[] {
   const semantic = files.filter((file) => file.mode !== undefined);
@@ -471,13 +542,14 @@ export function checkModes(files: TokenFile[]): Issue[] {
           });
         } else if (
           mode === MODES[0] &&
-          token.type === 'dimension' &&
-          JSON.stringify(twin.value) !== JSON.stringify(token.value)
+          token.type !== undefined &&
+          !MODE_TYPES.includes(token.type) &&
+          !isDeepStrictEqual(twin.value, token.value)
         ) {
           issues.push({
             rule: 'modes',
             ...at,
-            message: `points to ${shown(token.value)} in ${mode}, ${shown(twin.value)} in ${other}; a dimension never changes with the mode`,
+            message: `points to ${shown(token.value)} in ${mode}, ${shown(twin.value)} in ${other}; only colours and shadows change with the mode`,
           });
         }
       }
@@ -672,6 +744,7 @@ export function validate(files: TokenFile[], resolver?: ResolverFile): Issue[] {
       checkShadows,
       checkScales,
       checkDimensions,
+      checkTypography,
       checkModes,
       checkContrast,
     ].flatMap((rule) => rule(files)),

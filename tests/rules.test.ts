@@ -13,6 +13,7 @@ import {
   checkSchema,
   checkShadows,
   checkTypes,
+  checkTypography,
   checkUnsupported,
   type Issue,
   validate,
@@ -480,6 +481,145 @@ describe('dimensions', () => {
   });
 });
 
+const textScales = (json: Record<string, unknown> = {}) =>
+  file(
+    'primitives',
+    {
+      'font-family': { $type: 'fontFamily', inter: { $value: ['Inter', 'sans-serif'] } },
+      'font-size': { $type: 'dimension', '400': px(16) },
+      'font-weight': { $type: 'fontWeight', regular: { $value: 400 } },
+      'letter-spacing': { $type: 'dimension', normal: px(0), wide: px(0.5) },
+      'line-height': { $type: 'number', '150': { $value: 1.5 } },
+      space: { $type: 'dimension', '400': px(16) },
+      ...json,
+    },
+    'tokens/primitives/typography.tokens.json',
+  );
+
+const STYLE = {
+  fontFamily: '{font-family.inter}',
+  fontSize: '{font-size.400}',
+  fontWeight: '{font-weight.regular}',
+  letterSpacing: '{letter-spacing.normal}',
+  lineHeight: '{line-height.150}',
+};
+
+/** A semantic file with one text style, `typography.body`. */
+const text = (value: unknown, mode: 'light' | 'dark' = 'light') =>
+  semanticFile(mode, { typography: { $type: 'typography', body: { $value: value } } });
+
+describe('typography', () => {
+  test('accepts a style whose five properties point to their own scales', () => {
+    const files = [textScales(), text(STYLE), text(STYLE, 'dark')];
+    for (const rule of [checkSchema, checkLayers, checkTypography, checkDimensions, checkModes]) {
+      assert.deepEqual(rule(files), []);
+    }
+  });
+
+  test('rejects a missing and an unknown property', () => {
+    const { lineHeight, letterSpacing, ...rest } = STYLE;
+    assert.deepEqual(messages(checkTypography([text({ ...rest, textCase: 'uppercase' })])), [
+      'typography.body: has no letterSpacing, lineHeight',
+      'typography.body: has an unknown property, textCase',
+    ]);
+  });
+
+  test('rejects a style that is not an object, or that is a primitive', () => {
+    assert.deepEqual(messages(checkTypography([text('16px Inter')])), [
+      'typography.body: is not a DTCG typography object (fontFamily, fontSize, fontWeight, letterSpacing, lineHeight)',
+    ]);
+    const primitive = textScales({ body: { $type: 'typography', $value: STYLE } });
+    assert.deepEqual(messages(checkTypography([primitive])), ['body: is a text style, so it is a semantic token']);
+  });
+
+  test('rejects a raw value, a missing target, a wrong type and a wrong scale in a style', () => {
+    const value = {
+      fontFamily: 'Inter',
+      fontSize: '{space.400}',
+      fontWeight: '{font-size.400}',
+      letterSpacing: '{letter-spacing.tight}',
+      lineHeight: 1.5,
+    };
+    assert.deepEqual(messages(checkLayers([textScales(), text(value)])), [
+      'typography.body: fontFamily holds a raw value; it points to a font-family primitive',
+      'typography.body: fontSize points to space.400, not to a font-size primitive',
+      'typography.body: fontWeight is a fontWeight token but resolves through font-size.400, a dimension token',
+      'typography.body: letterSpacing points to letter-spacing.tight, which does not exist',
+      'typography.body: lineHeight holds a raw value; it points to a line-height primitive',
+    ]);
+  });
+
+  test('checks the scale of the primitive a chain of references ends on', () => {
+    const size = (target: string) =>
+      semanticFile('light', {
+        size: { $type: 'dimension', body: { $value: target } },
+        typography: { $type: 'typography', body: { $value: { ...STYLE, fontSize: '{size.body}' } } },
+      });
+    assert.deepEqual(checkLayers([textScales(), size('{font-size.400}')]), []);
+    assert.deepEqual(messages(checkLayers([textScales(), size('{space.400}')])), [
+      'typography.body: fontSize points to space.400, not to a font-size primitive',
+    ]);
+  });
+
+  test('rejects a style that points to another style', () => {
+    const roles = semanticFile('light', {
+      typography: { $type: 'typography', body: { $value: STYLE }, note: { $value: '{typography.body}' } },
+    });
+    assert.deepEqual(messages(checkLayers([textScales(), roles])), [
+      'typography.note: resolves to typography.body, which is not a primitive',
+    ]);
+  });
+
+  test('accepts the same style with its properties in another order in dark mode', () => {
+    const reversed = Object.fromEntries(Object.entries(STYLE).reverse());
+    assert.deepEqual(checkModes([text(STYLE), text(reversed, 'dark')]), []);
+  });
+
+  test('rejects a malformed family, weight or line height', () => {
+    const issues = checkTypography([
+      textScales({
+        'font-family': { $type: 'fontFamily', inter: { $value: [] }, barlow: { $value: ['Barlow', ''] } },
+        'font-weight': {
+          $type: 'fontWeight',
+          regular: { $value: 0 },
+          bold: { $value: '700' },
+          heavy: { $value: 1001 },
+        },
+        'line-height': { $type: 'number', '125': { $value: 1.3 }, tight: { $value: 0 } },
+      }),
+    ]);
+    assert.deepEqual(messages(issues), [
+      'font-family.inter: is not a font name or a list of font names',
+      'font-family.barlow: is not a font name or a list of font names',
+      'font-weight.regular: is not a font weight, a number from 1 to 1000',
+      'font-weight.bold: is not a font weight, a number from 1 to 1000',
+      'font-weight.heavy: is not a font weight, a number from 1 to 1000',
+      'line-height.125: is 1.3; step 125 is 125 / 100, so 1.25',
+      'line-height.tight: is not a line height, a ratio above 0',
+    ]);
+  });
+
+  test('rejects a font-size step that does not hold its value', () => {
+    const issues = checkDimensions([textScales({ 'font-size': { $type: 'dimension', '350': px(15) } })]);
+    assert.deepEqual(messages(issues), ['font-size.350: is 15 px; step 350 is 350 / 100 × 4 px, so 14 px']);
+  });
+
+  test('rejects a style that changes with the mode', () => {
+    const dark = text({ ...STYLE, letterSpacing: '{letter-spacing.wide}' }, 'dark');
+    const issues = checkModes([text(STYLE), dark]);
+    assert.equal(issues.length, 1);
+    assert.match(issues[0]?.message ?? '', /only colours and shadows change with the mode$/);
+  });
+
+  test('is reported by validate()', () => {
+    const issues = validate([textScales({ 'line-height': { $type: 'number', '150': { $value: 1.4 } } })]);
+    assert.deepEqual(
+      issues.map((issue) => issue.rule),
+      ['typography'],
+    );
+  });
+});
+
 /** A semantic file of one mode, holding the given colour roles. */
 const roles = (mode: 'light' | 'dark', values: Record<string, Record<string, string>>) =>
   semanticFile(
@@ -541,7 +681,7 @@ describe('modes', () => {
     const light = semanticFile('light', padding('200'));
     const dark = semanticFile('dark', padding('400'));
     assert.deepEqual(messages(checkModes([light, dark])), [
-      'padding.small: points to {space.200} in light, {space.400} in dark; a dimension never changes with the mode',
+      'padding.small: points to {space.200} in light, {space.400} in dark; only colours and shadows change with the mode',
     ]);
   });
 
@@ -549,7 +689,7 @@ describe('modes', () => {
     const light = semanticFile('light', { padding: { $type: 'dimension', small: { $value: '{space.200}' } } });
     const dark = semanticFile('dark', { padding: { $type: 'dimension', small: px(8) } });
     assert.deepEqual(messages(checkModes([light, dark])), [
-      'padding.small: points to {space.200} in light, {"value":8,"unit":"px"} in dark; a dimension never changes with the mode',
+      'padding.small: points to {space.200} in light, {"value":8,"unit":"px"} in dark; only colours and shadows change with the mode',
     ]);
   });
 
