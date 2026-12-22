@@ -18,6 +18,9 @@
         },
         {
           "$ref": "primitives/space.tokens.json"
+        },
+        {
+          "$ref": "primitives/stroke.tokens.json"
         }
       ]
     }
@@ -27,6 +30,9 @@
       "description": "Light or dark mode: the same semantic tokens, pointing to other primitives.",
       "contexts": {
         "light": [
+          {
+            "$ref": "semantic/light/border-width.tokens.json"
+          },
           {
             "$ref": "semantic/light/color.tokens.json"
           },
@@ -41,6 +47,9 @@
           }
         ],
         "dark": [
+          {
+            "$ref": "semantic/dark/border-width.tokens.json"
+          },
           {
             "$ref": "semantic/dark/color.tokens.json"
           },

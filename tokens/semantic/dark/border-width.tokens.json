@@ -1,0 +1,15 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "border-width": {
+    "$type": "dimension",
+    "$description": "Width of a border, a divider or a band of the focus ring. Its colour is a border token.",
+    "thin": {
+      "$value": "{stroke.25}",
+      "$description": "Fields, cards and dividers."
+    },
+    "thick": {
+      "$value": "{stroke.50}",
+      "$description": "Each band of the focus ring, and the border of a selected element."
+    }
+  }
+}

@@ -11,13 +11,13 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-It holds colours, shadows, spacing and corners: primitives, and semantic tokens in light and dark
-modes. Typography and motion come next (see [Roadmap](#roadmap)).
+It holds colours, shadows, spacing, corners and border widths: primitives, and semantic tokens in
+light and dark modes. Typography and motion come next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
 tokens in both modes, then every primitive: each colour with its OKLCH value and its text contrast,
-or its opacity when it is translucent, each shadow on the surfaces of both modes, and each space and
-radius at its size.
+or its opacity when it is translucent, each shadow on the surfaces of both modes, and each space,
+radius and stroke at its size.
 
 ## Principles
 
@@ -26,7 +26,7 @@ radius at its size.
   semantic tokens only; there are no component tokens.
 - **Modes change references, never names.** Light and dark modes point the same semantic tokens
   to other primitives, so no component changes from one mode to the other. Colours and shadows
-  change; padding, spacing and corners point to the same primitives in both modes.
+  change; padding, spacing, corners and border widths point to the same primitives in both modes.
 - **Platform-agnostic.** No transformer, no CSS, no Swift here. Each app owns the transformer that
   fits it ([why](docs/consuming.md#why-transformers-live-in-the-apps)).
 - **Validated.** Every token file is checked against the official DTCG schema and the rules of this
@@ -140,6 +140,16 @@ Corner radius of an element.
 | `corner.large`  | `radius.400`  | Cards, modals and sheets. |
 | `corner.full`   | `radius.full` | Pills and avatars.        |
 
+## Border widths
+
+How wide a border is, named by weight. Its colour is a [`border`](#border) token: the root `border`
+holds colours, `border-width` holds widths. Each token points to the same primitive in both modes.
+
+| Token                | Points to   | Use                                                                |
+| -------------------- | ----------- | ------------------------------------------------------------------ |
+| `border-width.thin`  | `stroke.25` | Fields, cards and dividers.                                        |
+| `border-width.thick` | `stroke.50` | Each band of the focus ring, and the border of a selected element. |
+
 ## Colour primitives
 
 `color.black` is `#000000` and `color.white` is `#ffffff`. `color.black-translucent` is `#000000`
@@ -203,6 +213,17 @@ between two elements is a spacing token. `radius.full` is large enough to round 
 | `radius.400`  | 16 px   |
 | `radius.full` | 9999 px |
 
+## Stroke primitives
+
+The width of a line, numbered on the same rule as space and radius: step N is N / 100 × 4 px, so
+`stroke.25` is 1 px. Border-width tokens point to `stroke`
+([why](docs/naming.md#why-stroke-and-border-width)).
+
+| Token       | Value |
+| ----------- | ----- |
+| `stroke.25` | 1 px  |
+| `stroke.50` | 2 px  |
+
 ## Getting started
 
 ```sh
@@ -220,7 +241,7 @@ into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on eve
 
 ```text
 tokens/
-  primitives/            Raw values: colours, shadows, space and radius
+  primitives/            Raw values: colours, shadows, space, radius and stroke
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
 src/                     Token loading and dimensions, colour maths, shadow values, validation rules
@@ -239,8 +260,8 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Typography and motion tokens, then border widths and sizes (controls, icons, touch targets), each
-when an app needs it.
+Typography and motion tokens, then sizes (controls, icons, touch targets), each when an app needs
+it.
 
 ## Versions
 

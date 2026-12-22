@@ -43,7 +43,7 @@ export interface Issue {
 export const SCALE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 
 /** The scales whose numeric steps hold their value: step `N` is `N` / 100 × 4 px. */
-export const DIMENSION_SCALES = ['space', 'radius'];
+export const DIMENSION_SCALES = ['space', 'radius', 'stroke'];
 
 /** The value of step 100 of a dimension scale, in px: `space.100` is 4 px, `space.400` 16 px. */
 export const STEP_100 = 4;
@@ -384,9 +384,9 @@ export function checkScales(files: TokenFile[]): Issue[] {
 
 /**
  * Every literal dimension is a DTCG dimension object in px, never negative, and a numeric step of
- * the space and radius scales holds its value: step `N` is `N` / 100 × 4 px, so a step and its value
- * never drift apart. A named step, such as `radius.full`, holds any value. As for colours, the
- * official schema cannot check a value whose `$type` is inherited from a group.
+ * the space, radius and stroke scales holds its value: step `N` is `N` / 100 × 4 px, so a step and
+ * its value never drift apart. A named step, such as `radius.full`, holds any value. As for
+ * colours, the official schema cannot check a value whose `$type` is inherited from a group.
  */
 export function checkDimensions(files: TokenFile[]): Issue[] {
   const issues: Issue[] = [];

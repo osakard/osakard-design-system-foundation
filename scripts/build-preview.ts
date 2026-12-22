@@ -1,12 +1,12 @@
 /**
  * Builds `dist/index.html`: every semantic colour and shadow in light and dark mode, on the page
- * background of its mode, with the primitive it points to, and every padding, spacing and corner
- * token drawn at its size; then every colour primitive as a swatch, with its hex, its OKLCH value
- * and its contrast against black and white text. A translucent colour has no contrast of its own: it
- * veils half of a pattern and shows its opacity instead. Then every shadow primitive lifting the
- * surface of both modes, every space step as a bar of its width and every radius on a square.
- * Tokens only, no component: those belong to the apps. Generated from the token files, so it is
- * never stale.
+ * background of its mode, with the primitive it points to, and every padding, spacing, corner and
+ * border-width token drawn at its size; then every colour primitive as a swatch, with its hex, its
+ * OKLCH value and its contrast against black and white text. A translucent colour has no contrast
+ * of its own: it veils half of a pattern and shows its opacity instead. Then every shadow primitive
+ * lifting the surface of both modes, every space step as a bar of its width, every radius on a
+ * square and every stroke as a line of its width. Tokens only, no component: those belong to the
+ * apps. Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -213,8 +213,11 @@ function specimen(mode: Mode, path: string): string {
   if (path.startsWith('content.')) {
     return `<div class="specimen">${block}<span class="letters" style="color:${hex}">Aa</span></div>`;
   }
-  const weight = path.startsWith('border.focus') ? 2 : 1;
-  return `<div class="specimen">${block}<span class="line" style="height:${weight}px;background:${hex}"></span></div>`;
+  const width = path.startsWith('border.focus') ? 'border-width.thick' : 'border-width.thin';
+  const stroke = resolve(modeIndexes.get(mode) ?? new Map(), semantic(width));
+  if (!isDimensionValue(stroke.value)) throw new Error(`${width} does not resolve to a dimension`);
+  const weight = `${stroke.value.value}px`;
+  return `<div class="specimen">${block}<span class="line" style="height:${weight};background:${hex}"></span></div>`;
 }
 
 /** The contrast a token promises, when it promises one. */
@@ -338,7 +341,8 @@ ${shadowTokens
   </table></div>
 </section>`;
 
-// Padding, spacing and corners: semantic tokens that point to the same primitive in both modes.
+// Padding, spacing, corners and border widths: semantic tokens that point to the same primitive in
+// both modes.
 const isDimension = (token: Token): token is DimensionToken =>
   token.type === 'dimension' && isDimensionValue(token.value);
 
@@ -351,36 +355,70 @@ function groupDescription(group: string, from: TokenFile[]): string {
 const px = (token: DimensionToken) => `${token.value.value}px`;
 const label = (token: DimensionToken) => `${token.value.value} ${escape(token.value.unit)}`;
 
-/** The primitive a padding, spacing or corner token resolves to, the same in every mode. */
+/**
+ * Each semantic dimension family and the primitive scale it points to, in the order the preview
+ * draws them: space inside, space between, corners, then border widths.
+ */
+const DIMENSION_FAMILIES: Record<string, string> = {
+  padding: 'space',
+  spacing: 'space',
+  corner: 'radius',
+  'border-width': 'stroke',
+};
+const DIMENSION_ORDER = Object.keys(DIMENSION_FAMILIES);
+
+/** The family of a semantic dimension, or an error for a family the preview cannot draw. */
+function dimensionFamily(token: Token): string {
+  const group = family(token);
+  if (!(group in DIMENSION_FAMILIES)) {
+    throw new Error(`${token.path}: the preview does not know how to draw the "${group}" family`);
+  }
+  return group;
+}
+
+/** A semantic token by its path, as the first mode holds it. */
+function semantic(path: string): Token {
+  const token = modeIndexes.get(MODES[0])?.get(path);
+  if (!token) throw new Error(`The preview needs ${path}`);
+  return token;
+}
+
+/** The primitive a padding, spacing, corner or border-width token resolves to, the same in every mode. */
 function dimensionTarget(token: Token): DimensionToken {
+  const scale = DIMENSION_FAMILIES[dimensionFamily(token)];
   const modeIndex = modeIndexes.get(MODES[0]);
   const target = modeIndex && resolve(modeIndex, token);
   if (!target || !isDimension(target)) throw new Error(`${token.path} does not resolve to a dimension`);
+  if (family(target) !== scale) throw new Error(`${token.path} points to ${target.path}, not to a ${scale} step`);
   return target;
 }
 
-/** A semantic dimension drawn at its size: a padding around a block, a gap between blocks, a corner. */
+/**
+ * A semantic dimension drawn at its size: a padding around a block, a gap between blocks, a corner,
+ * a border of that width.
+ */
 function dimensionSpecimen(token: Token, target: DimensionToken): string {
   const size = px(target);
-  if (token.path.startsWith('padding.')) {
-    return `<div class="pad" style="padding:${size}"><span class="pad-content"></span></div>`;
+  const group = dimensionFamily(token);
+  switch (group) {
+    case 'padding':
+      return `<div class="pad" style="padding:${size}"><span class="pad-content"></span></div>`;
+    case 'spacing':
+      return `<div class="gap" style="gap:${size}"><span></span><span></span><span></span></div>`;
+    case 'corner':
+      return `<span class="round" style="border-radius:${size}"></span>`;
+    case 'border-width':
+      return `<span class="outlined" style="border-width:${size}"></span>`;
+    default:
+      throw new Error(`${token.path}: no specimen for the "${group}" family`);
   }
-  if (token.path.startsWith('spacing.')) {
-    return `<div class="gap" style="gap:${size}"><span></span><span></span><span></span></div>`;
-  }
-  return `<span class="round" style="border-radius:${size}"></span>`;
 }
 
 const dimensionSemantic = semanticTokens.filter((token) => token.type === 'dimension');
 
-/** Space inside, then space between, then corners; a family not listed here comes last. */
-const DIMENSION_ORDER = ['padding', 'spacing', 'corner'];
-function rank(group: string): number {
-  const i = DIMENSION_ORDER.indexOf(group);
-  return i === -1 ? DIMENSION_ORDER.length : i;
-}
+const rank = (group: string) => DIMENSION_ORDER.indexOf(group);
 
-const dimensionTables = [...new Set(dimensionSemantic.map(family))]
+const dimensionTables = [...new Set(dimensionSemantic.map(dimensionFamily))]
   .sort((a, b) => rank(a) - rank(b))
   .map(
     (group) => `<h3 id="semantic-${escape(group)}">${escape(group)}</h3>
@@ -405,16 +443,17 @@ const semanticSection =
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing and corners point to the same primitive in both modes, drawn here at their size.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing, corners and border widths point to the same primitive in both modes, drawn here at their size.</p>
   ${familyTables}
   ${dimensionTables}
 </section>
 <h2 class="part">Colour primitives</h2>`;
 
-// Space and radius primitives.
+// Space, radius and stroke primitives.
 const dimensionTokens = files.flatMap(flatten).filter(isDimension);
 const spaceTokens = dimensionTokens.filter((token) => family(token) === 'space');
 const radiusTokens = dimensionTokens.filter((token) => family(token) === 'radius');
+const strokeTokens = dimensionTokens.filter((token) => family(token) === 'stroke');
 
 const use = (token: Token) => (token.description ? `<span class="use">${escape(token.description)}</span>` : '');
 
@@ -436,12 +475,21 @@ ${radiusTokens
   .join('\n')}
 </ul>`;
 
+const strokeList = `<ul class="strokes" role="list">
+${strokeTokens
+  .map(
+    (token) =>
+      `  <li class="stroke"><code class="name">${escape(token.path)}</code><span class="size">${label(token)}</span><span class="stroke-line" style="height:${px(token)}"></span>${use(token)}</li>`,
+  )
+  .join('\n')}
+</ul>`;
+
 const dimensionSection =
   dimensionTokens.length === 0
     ? ''
     : `<section aria-labelledby="dimensions">
-  <h2 id="dimensions" class="part">Space and radius primitives</h2>
-  <p>Raw values that apps reach only through padding, spacing and corner tokens. A px is a CSS pixel on the web and a point on Apple platforms.</p>
+  <h2 id="dimensions" class="part">Space, radius and stroke primitives</h2>
+  <p>Raw values that apps reach only through padding, spacing, corner and border-width tokens. A px is a CSS pixel on the web and a point on Apple platforms.</p>
   ${
     spaceTokens.length === 0
       ? ''
@@ -455,6 +503,13 @@ const dimensionSection =
       : `<h3 id="dimension-radius">radius</h3>
   ${groupDescription('radius', files)}
   ${radiusList}`
+  }
+  ${
+    strokeTokens.length === 0
+      ? ''
+      : `<h3 id="dimension-stroke">stroke</h3>
+  ${groupDescription('stroke', files)}
+  ${strokeList}`
   }
 </section>`;
 
@@ -559,6 +614,11 @@ ${modeColors}
   .radius { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-content: start; }
   .radius .corner { grid-column: 1 / -1; width: 96px; height: 96px; margin-bottom: 10px; background: var(--accent-subtle); border: 2px solid var(--accent); }
   .radius .use { grid-column: 1 / -1; }
+  .outlined { width: 112px; height: 56px; background: var(--accent-subtle); border: 0 solid var(--accent); }
+  .strokes { margin: 0; padding: 0; list-style: none; }
+  .stroke { display: grid; grid-template-columns: 10ch 7ch 80px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+  .stroke .name { font-weight: 600; font-size: 13px; }
+  .stroke-line { display: block; background: var(--accent); }
   @media (max-width: 719px) {
     body { padding: 32px 16px; }
     .tokens { min-width: 0; }
@@ -577,6 +637,8 @@ ${modeColors}
     .dims td, .dims thead th:not(:first-child) { padding: 8px 12px; border-top: 0; }
     .space { grid-template-columns: 10ch 7ch 1fr; row-gap: 4px; }
     .space .use { grid-column: 1 / -1; }
+    .stroke { grid-template-columns: 10ch 7ch 1fr; row-gap: 4px; }
+    .stroke .use { grid-column: 1 / -1; }
   }
   @media (min-width: 720px) {
     .grid { grid-template-columns: repeat(6, 1fr); }
@@ -594,7 +656,7 @@ ${modeColors}
 <main>
 <header>
   <h1>Design tokens</h1>
-  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, then space and radius. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
+  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, then space, radius and stroke. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
   <p class="meta">Generated from <code>tokens/</code>.</p>
 </header>
 ${semanticSection}
