@@ -49,8 +49,10 @@ Every notable change of the foundation. The format follows
 - Typography primitives: `font-family`, Barlow Condensed and Inter with their fallbacks,
   `font-weight`, `font-size`, on the same 4 px rule as space, `line-height`, as ratios, and
   `letter-spacing`.
-- Nine semantic text styles, the same in light and dark modes: `typography.display`, three headings,
-  two labels, two body styles and `typography.caption`. Each property points to its own primitive.
+- Ten semantic text styles, the same in light and dark modes: `typography.display`, three headings,
+  two labels, three body styles and `typography.caption`. Each property points to its own primitive.
+  `typography.body.medium-strong` is `typography.body.medium` in semi-bold, for the text that leads
+  its row.
 - A `typography` rule: a text style holds the five DTCG properties and no other, and a line-height
   step holds its ratio. The `layers` rule follows the reference of each property, the `dimension`
   rule checks font-size steps, and the `modes` rule lets only colours and shadows change with the
@@ -59,6 +61,12 @@ Every notable change of the foundation. The format follows
   README and the naming guide in line with the token files.
 - Guidelines for typography names and for reading a text style, with the rules DTCG has no property
   for: capitals and tabular figures.
+
+### Changed
+
+- `border.default` points to `gray.700` in dark mode, instead of `gray.800`, which is also
+  `background.surface-highlighted`: a border on a hovered row was invisible. Every default border is
+  lighter in dark mode; light mode does not change.
 
 ## [0.1.0] - 2026-12-18
 

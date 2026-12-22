@@ -21,14 +21,16 @@ rules marked **checked**.
   after their colour (`content.black`). Padding, spacing and corners take a size as their role,
   from `x-small` to `large`, plus `full` for a corner (`padding.medium`, `corner.full`). Border
   widths take a weight, `thin` or `thick` (`border-width.thin`). Typography takes the role of the
-  text, then a size when the role has several (`typography.caption`, `typography.body.medium`).
+  text, then a size when the role has several (`typography.caption`, `typography.body.medium`), and
+  `strong` as a suffix of the size for the same text with more weight
+  (`typography.body.medium-strong`).
 - A state is a suffix of the role it changes (`accent-hover`, `accent-pressed`), never a group
   under it: `background.accent` already holds a value.
 
 ## Semantic paths
 
 `<family>.<role>`, the same in light and dark modes. A typography role may add a size:
-`typography.<role>.<size>`.
+`typography.<role>.<size>`, or `typography.<role>.<size>-strong`.
 
 | Family         | Holds                                                    | Roles                                                                                                                                                                                            |
 | -------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -40,7 +42,7 @@ rules marked **checked**.
 | `spacing`      | Space between elements                                   | `x-small`, `small`, `medium`, `large`                                                                                                                                                            |
 | `corner`       | Corner radius of an element                              | `small`, `medium`, `large`, `full`                                                                                                                                                               |
 | `border-width` | Width of a border, a divider or a band of the focus ring | `thin`, `thick`                                                                                                                                                                                  |
-| `typography`   | Text styles                                              | `display`, `heading.large`, `heading.medium`, `heading.small`, `label.large`, `label.small`, `body.large`, `body.medium`, `caption`                                                              |
+| `typography`   | Text styles                                              | `display`, `heading.large`, `heading.medium`, `heading.small`, `label.large`, `label.small`, `body.large`, `body.medium`, `body.medium-strong`, `caption`                                        |
 
 The README says what each one is for and the primitive it points to:
 [colours](../README.md#semantic-colours), [shadows](../README.md#semantic-shadows),
@@ -149,6 +151,12 @@ Weights take the words DTCG gives them, `regular` and `semi-bold`. Letter spacin
 Within a role, `large`, `medium` and `small` rank the styles; they are not sizes shared by every
 role. `typography.label.small` and `typography.body.medium` are both 14 px: the smaller of the two
 labels, and the default text.
+
+`strong` is the same style with more weight, for the text that leads the others around it:
+`typography.body.medium-strong` keeps the typeface, the size and the line height of
+`typography.body.medium`. It says what the weight is for, not which weight it is, which is the job of
+the primitive `font-weight.semi-bold`. It is a suffix, not a group, because `typography.body.medium`
+already holds a value.
 
 The root is `typography` rather than `text`, so that nobody looks there for a text colour, which is a
 `content` token.
