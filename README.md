@@ -11,13 +11,13 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-It holds colours, shadows, spacing, corners and border widths: primitives, and semantic tokens in
-light and dark modes. Typography and motion come next (see [Roadmap](#roadmap)).
+It holds colours, shadows, spacing, corners, border widths and typography: primitives, and semantic
+tokens in light and dark modes. Motion comes next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
 tokens in both modes, then every primitive: each colour with its OKLCH value and its text contrast,
-or its opacity when it is translucent, each shadow on the surfaces of both modes, and each space,
-radius and stroke at its size.
+or its opacity when it is translucent, each shadow on the surfaces of both modes, each space,
+radius and stroke at its size, and the values that make up the text styles.
 
 ## Principles
 
@@ -26,7 +26,8 @@ radius and stroke at its size.
   semantic tokens only; there are no component tokens.
 - **Modes change references, never names.** Light and dark modes point the same semantic tokens
   to other primitives, so no component changes from one mode to the other. Colours and shadows
-  change; padding, spacing, corners and border widths point to the same primitives in both modes.
+  change; padding, spacing, corners, border widths and text styles point to the same primitives in
+  both modes.
 - **Platform-agnostic.** No transformer, no CSS, no Swift here. Each app owns the transformer that
   fits it ([why](docs/consuming.md#why-transformers-live-in-the-apps)).
 - **Validated.** Every token file is checked against the official DTCG schema and the rules of this
@@ -150,6 +151,28 @@ holds colours, `border-width` holds widths. Each token points to the same primit
 | `border-width.thin`  | `stroke.25` | Fields, cards and dividers.                                        |
 | `border-width.thick` | `stroke.50` | Each band of the focus ring, and the border of a selected element. |
 
+## Typography
+
+The text styles an app uses, named by role. Each style sets five properties, and each property points
+to a primitive: the columns give its step, `font-size` `1200` being `font-size.1200`. The styles are
+the same in both modes; the colour of a text is a [`content`](#content) token.
+
+| Token                       | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                  |
+| --------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ---------------------------------------------------- |
+| `typography.display`        | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                   |
+| `typography.heading.large`  | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                     |
+| `typography.heading.medium` | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                       |
+| `typography.heading.small`  | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                     |
+| `typography.label.large`    | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                    |
+| `typography.label.small`    | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.              |
+| `typography.body.large`     | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                              |
+| `typography.body.medium`    | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.      |
+| `typography.caption`        | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes. |
+
+Barlow Condensed is always set in capitals, and Inter never is. A price, a quantity or a percentage
+takes tabular figures, so that its digits line up in a column. DTCG has no property for either: they
+are rules each app applies ([reading a text style](docs/consuming.md#reading-a-text-style)).
+
 ## Colour primitives
 
 `color.black` is `#000000` and `color.white` is `#ffffff`. `color.black-translucent` is `#000000`
@@ -224,6 +247,30 @@ The width of a line, numbered on the same rule as space and radius: step N is N 
 | `stroke.25` | 1 px  |
 | `stroke.50` | 2 px  |
 
+## Typography primitives
+
+Text sizes follow the same rule as space, radius and stroke: step N is N / 100 × 4 px, so
+`font-size.350` is 14 px. A line-height step is a ratio of the text size: step N is N / 100. Families,
+weights and letter spacing are named with words ([why](docs/naming.md#why-words-and-steps-in-typography)).
+
+| Token                          | Value                                      |
+| ------------------------------ | ------------------------------------------ |
+| `font-family.barlow-condensed` | Barlow Condensed, Arial Narrow, sans-serif |
+| `font-family.inter`            | Inter, system-ui, sans-serif               |
+| `font-weight.regular`          | 400                                        |
+| `font-weight.semi-bold`        | 600                                        |
+| `font-size.300`                | 12 px                                      |
+| `font-size.350`                | 14 px                                      |
+| `font-size.400`                | 16 px                                      |
+| `font-size.500`                | 20 px                                      |
+| `font-size.600`                | 24 px                                      |
+| `font-size.800`                | 32 px                                      |
+| `font-size.1200`               | 48 px                                      |
+| `line-height.125`              | 1.25                                       |
+| `line-height.150`              | 1.5                                        |
+| `letter-spacing.normal`        | 0 px                                       |
+| `letter-spacing.wide`          | 0.5 px                                     |
+
 ## Getting started
 
 ```sh
@@ -241,10 +288,11 @@ into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on eve
 
 ```text
 tokens/
-  primitives/            Raw values: colours, shadows, space, radius and stroke
+  primitives/            Raw values: colours, shadows, space, radius, stroke, typography
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
-src/                     Token loading and dimensions, colour maths, shadow values, validation rules
+src/                     Token loading and dimensions, colour maths, shadow and typography values,
+                         validation rules
 scripts/                 validate, build-preview, update-schema
 tests/                   Rule, colour, token loading and docs tests (node:test)
 schemas/dtcg/            Official DTCG 2025.10 JSON Schema, vendored
@@ -260,8 +308,7 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Typography and motion tokens, then sizes (controls, icons, touch targets), each when an app needs
-it.
+Motion tokens, then sizes (controls, icons, touch targets), each when an app needs them.
 
 ## Versions
 

@@ -10,10 +10,12 @@ import {
   indexTokens,
   isDimensionValue,
   loadTokenFiles,
+  referencePath,
   scopes,
   type Mode,
   type Token,
 } from '../src/tokens.ts';
+import { isFontFamilyValue, isTypographyValue, type TypographyProperty } from '../src/typography.ts';
 
 const files = loadTokenFiles(fileURLToPath(new URL('..', import.meta.url)));
 const index = indexTokens(files);
@@ -112,7 +114,35 @@ function under(markdown: string, heading: string): string {
 }
 
 const primitiveTokens = files.filter((file) => file.layer === 'primitives').flatMap(flatten);
-const dimensions = primitiveTokens.filter(isDimension);
+const root = (token: Token) => token.path.split('.')[0] ?? '';
+
+/** The scales of space, corners and lines; the other primitives but colours and shadows set text. */
+const LENGTHS = ['space', 'radius', 'stroke'];
+const lengths = primitiveTokens.filter((token) => LENGTHS.includes(root(token)));
+const numbered = primitiveTokens.filter((token) => !['color', 'shadow'].includes(root(token)));
+const textPrimitives = numbered.filter((token) => !LENGTHS.includes(root(token)));
+
+/** A typography primitive as the README writes it: `Inter, system-ui`, `14 px` or `1.5`. */
+function textValue(token: Token): string {
+  if (isDimensionValue(token.value)) return size(token.value);
+  if (token.type === 'fontFamily' && isFontFamilyValue(token.value)) return [token.value].flat().join(', ');
+  return String(token.value);
+}
+
+/** The properties of a text style, in the order of the README's columns. */
+const STYLE_COLUMNS: TypographyProperty[] = ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight', 'letterSpacing'];
+
+/** A text style as the README writes it: its five steps, then its size and line height in px. */
+function styleRow(token: Token): (string | undefined)[] {
+  const style = token.value;
+  assert.ok(isTypographyValue(style), `${token.path} is not a text style`);
+  const target = (key: TypographyProperty) => index.get(referencePath(String(style[key])));
+  const steps = STYLE_COLUMNS.map((key) => `\`${target(key)?.path.split('.')[1]}\``);
+  const fontSize = target('fontSize')?.value;
+  assert.ok(isDimensionValue(fontSize), `${token.path} has no size`);
+  const line = fontSize.value * Number(target('lineHeight')?.value);
+  return [`\`${token.path}\``, ...steps, `${fontSize.value} / ${line}`, token.description];
+}
 
 /**
  * A shadow as the README writes it: each layer's x, y, blur and spread in px, then its colour,
@@ -143,7 +173,7 @@ describe('token lists', () => {
     const dark = new Map(semantic('dark').map((token) => [token.path, token.value]));
     // Colours and shadows: the semantic tokens that may point to another primitive in dark mode.
     const expected = semantic('light')
-      .filter((token) => !isDimension(token))
+      .filter((token) => token.type === 'color' || token.type === 'shadow')
       .map((token) => [
         `\`${token.path}\``,
         primitive(token.value),
@@ -195,11 +225,32 @@ describe('token lists', () => {
   });
 
   test('README.md lists every space, radius and stroke primitive, with its value', () => {
-    const expected = dimensions.map((token) => [`\`${token.path}\``, size(token.value)]);
+    const expected = lengths.map((token) => [`\`${token.path}\``, size(token.value)]);
     const listed = ['Space and radius primitives', 'Stroke primitives'].flatMap((heading) =>
       rows(under(readme, heading)),
     );
     assert.deepEqual(listed.sort(), expected.sort());
+  });
+
+  test('README.md lists every text style, with its primitives, its size in px and its use', () => {
+    const expected = semantic('light')
+      .filter((token) => token.type === 'typography')
+      .map(styleRow);
+    assert.ok(expected.length > 0, 'no text style');
+    assert.deepEqual(rows(under(readme, 'Typography\n')), expected);
+  });
+
+  test('README.md lists every typography primitive, with its value', () => {
+    const expected = textPrimitives.map((token) => [`\`${token.path}\``, textValue(token)]);
+    assert.deepEqual(rows(under(readme, 'Typography primitives')).sort(), expected.sort());
+  });
+
+  test('a text style in Barlow Condensed is a display, a heading or a label, set in capitals', () => {
+    for (const token of semantic('light').filter((token) => token.type === 'typography')) {
+      const { fontFamily } = token.value as Record<string, unknown>;
+      const capitals = /^typography\.(display|heading|label)\b/.test(token.path);
+      assert.equal(fontFamily === '{font-family.barlow-condensed}', capitals, token.path);
+    }
   });
 
   test('docs/naming.md lists every semantic role', () => {
@@ -214,11 +265,11 @@ describe('token lists', () => {
     );
   });
 
-  test('docs/naming.md lists every space, radius and stroke step, and nothing else', () => {
+  test('docs/naming.md lists every step that is not a colour or a shadow, and nothing else', () => {
     const listed = tableRows(under(naming, 'Primitive paths'), 'Scale').flatMap(([scale, steps]) =>
       [...(steps ?? '').matchAll(/`([^`]+)`/g)].map(([, step]) => `${scale?.replaceAll('`', '')}.${step}`),
     );
-    assert.deepEqual(listed.sort(), dimensions.map((token) => token.path).sort());
+    assert.deepEqual(listed.sort(), numbered.map((token) => token.path).sort());
   });
 });
 

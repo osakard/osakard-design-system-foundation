@@ -48,8 +48,9 @@
    }
    ```
 
-   Write a dimension (a space, a radius or a stroke) as a number and a unit, always `px`. A
-   numeric step holds its value: step 100 is 4 px, and step N is N / 100 × 4 px.
+   Write a dimension (a space, a radius, a stroke, a text size or a letter spacing) as a number and
+   a unit, always `px`. A numeric step holds its value: step 100 is 4 px, and step N is
+   N / 100 × 4 px.
 
    ```json
    "400": {
@@ -66,9 +67,24 @@
    }
    ```
 
+   A text style is the one semantic token with more than one reference: it holds five, one per
+   property, each to its own scale. All five are required.
+
+   ```json
+   "caption": {
+     "$value": {
+       "fontFamily": "{font-family.inter}",
+       "fontSize": "{font-size.300}",
+       "fontWeight": "{font-weight.regular}",
+       "letterSpacing": "{letter-spacing.normal}",
+       "lineHeight": "{line-height.150}"
+     }
+   }
+   ```
+
    Declare it in both modes, `tokens/semantic/light/` and `tokens/semantic/dark/`, under the same
    name. A colour or a shadow may point to another primitive in dark mode; a padding, a spacing, a
-   corner or a border width points to the same one in both. A new file is also listed in
+   corner, a border width or a text style points to the same ones in both. A new file is also listed in
    `tokens/osakard.resolver.json`. Text, a fill that carries text or a border that carries meaning
    also needs its pairs in `CONTRAST_PAIRS`, in `src/rules.ts`: only the pairs listed there are
    checked.
@@ -76,26 +92,28 @@
 3. Add a `$description` when the token needs one: where a colour primitive comes from (a brand
    anchor), what a semantic token is for. A scale explains its steps in its group's `$description`.
 4. Run `npm run check`, then open `dist/index.html`, which it builds, to see the result.
-5. Add the token to the tables of the [README](../README.md) and, for a semantic token or a space,
-   radius or stroke step, of [naming](naming.md): `npm test` fails until they match the token files.
+5. Add the token to the tables of the [README](../README.md) and, for a semantic token or any
+   primitive that is not a colour or a shadow, of [naming](naming.md): `npm test` fails until they
+   match the token files.
 6. Add a line to `CHANGELOG.md` under "Unreleased".
 7. Open a pull request.
 
 ## What the validator checks
 
-| Rule          | Checks                                                                                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files`       | `tokens/` holds only the resolver document, the two layer folders, one folder per mode under `semantic/`, and `*.tokens.json` files of valid JSON, at least one |
-| `schema`      | The file matches the official DTCG 2025.10 JSON Schema                                                                                                          |
-| `unsupported` | No `$extends` group and no `$ref` reference: this repository uses neither yet                                                                                   |
-| `type`        | Every token has a `$type`, its own or inherited from a group                                                                                                    |
-| `duplicate`   | A token path is declared once in each mode, across every file                                                                                                   |
-| `naming`      | Kebab-case names and scale steps                                                                                                                                |
-| `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type                                      |
-| `color`       | Every colour is a DTCG colour object in OKLCH, with an alpha from 0 to 1, in the sRGB gamut, with an exact 6-digit hex fallback                                 |
-| `shadow`      | Every shadow is a shadow object or an array of them; each colour in it follows the `color` rule, each dimension is in px, and no blur is negative               |
-| `scale`       | Every colour scale has its eleven steps, each darker than the one before                                                                                        |
-| `dimension`   | Every dimension is a DTCG dimension object in px, never negative, and a numeric space, radius or stroke step N is N / 100 × 4 px                                |
-| `modes`       | Light and dark declare the same semantic tokens, with the same types; a dimension token points to the same reference in both                                    |
-| `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` is opaque and reaches its minimum, in both modes                                                              |
-| `resolver`    | `osakard.resolver.json` lists every token file, with light as the default mode                                                                                  |
+| Rule          | Checks                                                                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `files`       | `tokens/` holds only the resolver document, the two layer folders, one folder per mode under `semantic/`, and `*.tokens.json` files of valid JSON, at least one                   |
+| `schema`      | The file matches the official DTCG 2025.10 JSON Schema                                                                                                                            |
+| `unsupported` | No `$extends` group and no `$ref` reference: this repository uses neither yet                                                                                                     |
+| `type`        | Every token has a `$type`, its own or inherited from a group                                                                                                                      |
+| `duplicate`   | A token path is declared once in each mode, across every file                                                                                                                     |
+| `naming`      | Kebab-case names and scale steps                                                                                                                                                  |
+| `layers`      | Primitives hold raw values; semantic tokens hold references that resolve, without a cycle, to a primitive of the same type; each property of a text style points to its own scale |
+| `color`       | Every colour is a DTCG colour object in OKLCH, with an alpha from 0 to 1, in the sRGB gamut, with an exact 6-digit hex fallback                                                   |
+| `shadow`      | Every shadow is a shadow object or an array of them; each colour in it follows the `color` rule, each dimension is in px, and no blur is negative                                 |
+| `scale`       | Every colour scale has its eleven steps, each darker than the one before                                                                                                          |
+| `dimension`   | Every dimension is a DTCG dimension object in px, never negative, and a numeric space, radius, stroke or font-size step N is N / 100 × 4 px                                       |
+| `typography`  | Every text style holds the five DTCG properties and no other; a font family is a name or a list of names, a weight goes from 1 to 1000, and line-height step N is N / 100         |
+| `modes`       | Light and dark declare the same semantic tokens, with the same types; only colours and shadows may point to other primitives in dark mode                                         |
+| `contrast`    | Every pair of semantic tokens in `CONTRAST_PAIRS` is opaque and reaches its minimum, in both modes                                                                                |
+| `resolver`    | `osakard.resolver.json` lists every token file, with light as the default mode                                                                                                    |

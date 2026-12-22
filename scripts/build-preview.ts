@@ -1,12 +1,13 @@
 /**
  * Builds `dist/index.html`: every semantic colour and shadow in light and dark mode, on the page
- * background of its mode, with the primitive it points to, and every padding, spacing, corner and
- * border-width token drawn at its size; then every colour primitive as a swatch, with its hex, its
- * OKLCH value and its contrast against black and white text. A translucent colour has no contrast
- * of its own: it veils half of a pattern and shows its opacity instead. Then every shadow primitive
- * lifting the surface of both modes, every space step as a bar of its width, every radius on a
- * square and every stroke as a line of its width. Tokens only, no component: those belong to the
- * apps. Generated from the token files, so it is never stale.
+ * background of its mode, with the primitive it points to, every padding, spacing, corner and
+ * border-width token drawn at its size, and every text style set in its font; then every colour
+ * primitive as a swatch, with its hex, its OKLCH value and its contrast against black and white
+ * text. A translucent colour has no contrast of its own: it veils half of a pattern and shows its
+ * opacity instead. Then every shadow primitive lifting the surface of both modes, every space step
+ * as a bar of its width, every radius on a square, every stroke as a line of its width, and the
+ * values that make up the text styles. Tokens only, no component: those belong to the apps.
+ * Generated from the token files, so it is never stale.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +27,12 @@ import {
   type Token,
   type TokenFile,
 } from '../src/tokens.ts';
+import {
+  isFontFamilyValue,
+  isTypographyValue,
+  TYPOGRAPHY_PROPERTIES,
+  type TypographyProperty,
+} from '../src/typography.ts';
 
 type ColorToken = Token & { value: ColorValue };
 type DimensionToken = Token & { value: DimensionValue };
@@ -438,14 +445,68 @@ ${dimensionSemantic
   )
   .join('\n  ');
 
+/** The roles set in capitals: DTCG has no property for the case, so it is a rule (docs/consuming.md). */
+const CAPITALS = ['display', 'heading', 'label'];
+
+/** A French text in each style: accented capitals show whether two lines have room. */
+const SAMPLE = 'Édition spéciale, reçue à Orléans&nbsp;: 1&nbsp;240,50&nbsp;€';
+
+/** A list of font names for CSS; a generic family, such as `sans-serif`, takes no quotes. */
+const fontStack = (names: string | string[]) =>
+  [names]
+    .flat()
+    .map((font) => (/^[a-z-]+$/.test(font) ? font : `'${font}'`))
+    .join(', ');
+
+/** A text style: the primitive each property points to, the CSS that draws it, and its size in px. */
+function textStyle(token: Token): { css: string; size: string; primitives: string[] } {
+  const style = token.value;
+  if (!isTypographyValue(style)) throw new Error(`${token.path} is not a text style`);
+  const modeIndex = modeIndexes.get(MODES[0]) ?? new Map<string, Token>();
+  const target = (key: TypographyProperty) =>
+    resolve(modeIndex, { ...token, path: `${token.path}.${key}`, value: style[key] });
+  const [family, weight] = [target('fontFamily').value, target('fontWeight').value];
+  const [size, spacing] = [target('fontSize').value, target('letterSpacing').value];
+  const ratio = target('lineHeight').value;
+  if (!isFontFamilyValue(family) || !isDimensionValue(size) || !isDimensionValue(spacing)) {
+    throw new Error(`${token.path} does not resolve to a text style`);
+  }
+  const capitals = CAPITALS.includes(token.path.split('.')[1] ?? '') ? ';text-transform:uppercase' : '';
+  return {
+    css: `font:${String(weight)} ${size.value}px/${String(ratio)} ${fontStack(family)};font-variant-numeric:tabular-nums;letter-spacing:${spacing.value}px${capitals}`,
+    size: `${size.value} / ${size.value * Number(ratio)} px`,
+    primitives: (Object.keys(TYPOGRAPHY_PROPERTIES) as TypographyProperty[]).map((key) => target(key).path),
+  };
+}
+
+const textTokens = semanticTokens.filter((token) => token.type === 'typography');
+
+const typographyTable =
+  textTokens.length === 0
+    ? ''
+    : `<h3 id="semantic-typography">typography</h3>
+  ${groupDescription('typography', semanticFiles)}
+  <table class="dims text-styles">
+    <thead><tr><th scope="col">Token</th><th scope="col">Points to</th><th scope="col">Specimen</th></tr></thead>
+    <tbody>
+${textTokens
+  .map((token) => {
+    const { css, size, primitives } = textStyle(token);
+    return `      <tr><th scope="row"><span class="token">${escape(token.path)}</span>${escape(token.description ?? '')}</th><td class="value"><span>${primitives.map(escape).join('<br>')}</span><br>${size}</td><td><p class="sample" lang="fr" style="${escape(css)}">${SAMPLE}</p></td></tr>`;
+  })
+  .join('\n')}
+    </tbody>
+  </table>`;
+
 const semanticSection =
   semanticTokens.length === 0
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing, corners and border widths point to the same primitive in both modes, drawn here at their size.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing, corners and border widths point to the same primitive in both modes, drawn here at their size. So do the text styles, each shown with its size and line height; prices and columns of numbers take tabular figures.</p>
   ${familyTables}
   ${dimensionTables}
+  ${typographyTable}
 </section>
 <h2 class="part">Colour primitives</h2>`;
 
@@ -511,6 +572,38 @@ const dimensionSection =
   ${groupDescription('stroke', files)}
   ${strokeList}`
   }
+</section>`;
+
+// Typography primitives: the values a text style is made of.
+const TEXT_SCALES: string[] = Object.values(TYPOGRAPHY_PROPERTIES).map(({ scale }) => scale);
+const textPrimitives = files.flatMap(flatten).filter((token) => TEXT_SCALES.includes(family(token)));
+
+/** The value of a typography primitive: `14 px`, `1.5` or `Inter, system-ui, sans-serif`. */
+function textValue(token: Token): string {
+  if (isDimension(token)) return label(token);
+  if (token.type === 'fontFamily' && isFontFamilyValue(token.value)) return escape([token.value].flat().join(', '));
+  return escape(String(token.value));
+}
+
+const typographySection =
+  textPrimitives.length === 0
+    ? ''
+    : `<section aria-labelledby="typography">
+  <h2 id="typography" class="part">Typography primitives</h2>
+  <p>Raw values that apps reach only through typography tokens.</p>
+  ${TEXT_SCALES.map(
+    (scale) => `<h3 id="typography-${scale}">${scale}</h3>
+  ${groupDescription(scale, files)}
+  <ul class="texts" role="list">
+${textPrimitives
+  .filter((token) => family(token) === scale)
+  .map(
+    (token) =>
+      `    <li class="text"><code class="name">${escape(token.path)}</code><span class="size">${textValue(token)}</span>${use(token)}</li>`,
+  )
+  .join('\n')}
+  </ul>`,
+  ).join('\n  ')}
 </section>`;
 
 const hex = (path: string) => escape(color(path).hex ?? '');
@@ -619,6 +712,12 @@ ${modeColors}
   .stroke { display: grid; grid-template-columns: 10ch 7ch 80px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
   .stroke .name { font-weight: 600; font-size: 13px; }
   .stroke-line { display: block; background: var(--accent); }
+  .text-styles td { padding-top: 16px; padding-bottom: 16px; }
+  .text-styles thead th:nth-child(2) { width: 288px; }
+  .sample { margin: 0; overflow-wrap: break-word; }
+  .texts { margin: 0; padding: 0; list-style: none; }
+  .text { display: grid; grid-template-columns: 28ch 44ch 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); }
+  .text .name { font-weight: 600; font-size: 13px; }
   @media (max-width: 719px) {
     body { padding: 32px 16px; }
     .tokens { min-width: 0; }
@@ -639,6 +738,9 @@ ${modeColors}
     .space .use { grid-column: 1 / -1; }
     .stroke { grid-template-columns: 10ch 7ch 1fr; row-gap: 4px; }
     .stroke .use { grid-column: 1 / -1; }
+    .text-styles thead { position: absolute; clip-path: inset(50%); }
+    .text-styles tr { grid-template-columns: minmax(0, 1fr); }
+    .text { grid-template-columns: 1fr; gap: 4px; }
   }
   @media (min-width: 720px) {
     .grid { grid-template-columns: repeat(6, 1fr); }
@@ -656,13 +758,14 @@ ${modeColors}
 <main>
 <header>
   <h1>Design tokens</h1>
-  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, then space, radius and stroke. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
+  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, space, radius and stroke, then the values of the text styles. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
   <p class="meta">Generated from <code>tokens/</code>.</p>
 </header>
 ${semanticSection}
 ${sections}
 ${shadowSection}
 ${dimensionSection}
+${typographySection}
 </main>
 </body>
 </html>

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "typography": {
+    "$type": "typography",
+    "$description": "Text styles. The display, heading and label styles are set in capitals.",
+    "display": {
+      "$value": {
+        "fontFamily": "{font-family.barlow-condensed}",
+        "fontSize": "{font-size.1200}",
+        "fontWeight": "{font-weight.semi-bold}",
+        "letterSpacing": "{letter-spacing.normal}",
+        "lineHeight": "{line-height.125}"
+      },
+      "$description": "The one title that leads a screen."
+    },
+    "heading": {
+      "large": {
+        "$value": {
+          "fontFamily": "{font-family.barlow-condensed}",
+          "fontSize": "{font-size.800}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Title of a page."
+      },
+      "medium": {
+        "$value": {
+          "fontFamily": "{font-family.barlow-condensed}",
+          "fontSize": "{font-size.600}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Title of a section or a modal."
+      },
+      "small": {
+        "$value": {
+          "fontFamily": "{font-family.barlow-condensed}",
+          "fontSize": "{font-size.500}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Title of a card."
+      }
+    },
+    "label": {
+      "large": {
+        "$value": {
+          "fontFamily": "{font-family.barlow-condensed}",
+          "fontSize": "{font-size.400}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.wide}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Buttons and tabs."
+      },
+      "small": {
+        "$value": {
+          "fontFamily": "{font-family.barlow-condensed}",
+          "fontSize": "{font-size.350}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.wide}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Table headers, field labels and badges."
+      }
+    },
+    "body": {
+      "large": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.400}",
+          "fontWeight": "{font-weight.regular}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.150}"
+        },
+        "$description": "Text to read at length."
+      },
+      "medium": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.350}",
+          "fontWeight": "{font-weight.regular}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.150}"
+        },
+        "$description": "Default text: table cells, fields and messages."
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font-family.inter}",
+        "fontSize": "{font-size.300}",
+        "fontWeight": "{font-weight.regular}",
+        "letterSpacing": "{letter-spacing.normal}",
+        "lineHeight": "{line-height.150}"
+      },
+      "$description": "Captions, dates, help under a field and table notes."
+    }
+  }
+}
