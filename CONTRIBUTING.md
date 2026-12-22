@@ -71,10 +71,25 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 ## Releasing
 
-1. In `CHANGELOG.md`, turn "Unreleased" into the version and its date: `## [0.0.2] - 2027-01-15`,
-   then add a new empty `## [Unreleased]` above it. At the end of the file, point `[Unreleased]` to
-   `compare/v0.0.2...HEAD` and add `[0.0.2]: <repository URL>/releases/tag/v0.0.2`.
-2. Set the same version in `package.json` and in the example of
-   [docs/consuming.md](docs/consuming.md#how-an-app-gets-a-version).
-3. Commit `Release 0.0.2`, then tag it: `git tag v0.0.2`.
-4. Push the commit and the tag. Apps pick the new tag up through their own workflow.
+`main` changes only through a pull request, releases included.
+
+1. On a branch, in `CHANGELOG.md`, turn "Unreleased" into the version and its date:
+   `## [0.0.2] - 2027-01-15`, then add a new empty `## [Unreleased]` above it. At the end of the
+   file, point `[Unreleased]` to `compare/v0.0.2...HEAD` and add
+   `[0.0.2]: <repository URL>/releases/tag/v0.0.2`.
+2. Set the same version in `package.json` and `package-lock.json`
+   (`npm version 0.0.2 --no-git-tag-version`), and in the examples of the
+   [README](README.md#versions) and [docs/consuming.md](docs/consuming.md#how-an-app-gets-a-version).
+3. Open a pull request named `Release 0.0.2`, and squash and merge it once CI passes.
+4. Tag the merged commit on `main`, then push the tag. A pushed tag cannot be moved or deleted, so
+   check the commit first:
+
+   ```sh
+   git switch main
+   git pull --ff-only
+   git tag -a v0.0.2 -m v0.0.2
+   git push origin v0.0.2
+   ```
+
+5. Create the GitHub release from the tag, with the changelog section of the version as its notes.
+   Apps pick the new tag up through their own workflow.
