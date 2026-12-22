@@ -44,6 +44,9 @@ carries a word or an icon, never its colour alone.
 - The destructive red darkens in both modes too: white text on it goes from 5.4:1 to 7.2:1 and
   9.6:1.
 - Neutral fills have one state: one more step of gray would take status text below 4.5:1.
+- `border.default` is decorative, below 3:1, but it never takes the gray of a neutral fill in either
+  mode, so a divider stays visible on a hovered row. A border that carries meaning takes
+  `border.strong`.
 - Hover needs a pointer. A touch screen goes from rest to pressed.
 - A disabled control has no token: the whole control goes to 40% opacity.
 

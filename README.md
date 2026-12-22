@@ -77,7 +77,7 @@ give the primitive it points to, without its `color.` prefix.
 
 | Token                | Light        | Dark         | Use                                                                                                                                                 |
 | -------------------- | ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `border.default`     | `gray.200`   | `gray.800`   | Decorative borders and dividers.                                                                                                                    |
+| `border.default`     | `gray.200`   | `gray.700`   | Decorative borders and dividers.                                                                                                                    |
 | `border.strong`      | `gray.500`   | `gray.500`   | Borders that carry meaning, such as the edge of a field: 3:1 at least.                                                                              |
 | `border.focus`       | `yellow.300` | `yellow.300` | Keyboard focus ring: the outer, gold band. Always drawn with border.focus-inner.                                                                    |
 | `border.focus-inner` | `gray.950`   | `gray.950`   | Keyboard focus ring: the inner, dark band, between the control and the gold. It keeps the ring visible on a light surface and around a gold button. |
@@ -157,17 +157,18 @@ The text styles an app uses, named by role. Each style sets five properties, and
 to a primitive: the columns give its step, `font-size` `1200` being `font-size.1200`. The styles are
 the same in both modes; the colour of a text is a [`content`](#content) token.
 
-| Token                       | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                  |
-| --------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ---------------------------------------------------- |
-| `typography.display`        | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                   |
-| `typography.heading.large`  | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                     |
-| `typography.heading.medium` | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                       |
-| `typography.heading.small`  | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                     |
-| `typography.label.large`    | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                    |
-| `typography.label.small`    | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.              |
-| `typography.body.large`     | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                              |
-| `typography.body.medium`    | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.      |
-| `typography.caption`        | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes. |
+| Token                           | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                                |
+| ------------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ------------------------------------------------------------------ |
+| `typography.display`            | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                                 |
+| `typography.heading.large`      | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                                   |
+| `typography.heading.medium`     | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                                     |
+| `typography.heading.small`      | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                                   |
+| `typography.label.large`        | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                                  |
+| `typography.label.small`        | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.                            |
+| `typography.body.large`         | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                                            |
+| `typography.body.medium`        | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.                    |
+| `typography.body.medium-strong` | `inter`            | `semi-bold`   | `350`       | `150`         | `normal`         | 14 / 21         | Body text that leads its row: a card name, the price that decides. |
+| `typography.caption`            | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes.               |
 
 Barlow Condensed is always set in capitals, and Inter never is. A price, a quantity or a percentage
 takes tabular figures, so that its digits line up in a column. DTCG has no property for either: they

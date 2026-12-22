@@ -10,6 +10,7 @@ import {
   indexTokens,
   isDimensionValue,
   loadTokenFiles,
+  MODES,
   referencePath,
   scopes,
   type Mode,
@@ -50,6 +51,17 @@ describe('docs/color-usage.md', () => {
       if (!isColorValue(token.value) || !isOpaque(token.value)) continue;
       const best = Math.max(contrast(token.value, BLACK), contrast(token.value, WHITE));
       assert.ok(best >= AA_NORMAL_TEXT, `${token.path} reaches ${best.toFixed(2)} at best`);
+    }
+  });
+
+  test('border.default never takes the gray of a neutral fill', () => {
+    for (const scope of scopes(files).filter(({ mode }) => mode !== undefined)) {
+      const colors = indexTokens(scope.files);
+      const border = colors.get('border.default');
+      assert.ok(border, `border.default is missing in ${scope.mode} mode`);
+      for (const fill of ['page', 'surface', 'surface-highlighted'].map((role) => `background.${role}`)) {
+        assert.notEqual(border.value, colors.get(fill)?.value, `invisible on ${fill} in ${scope.mode} mode`);
+      }
     }
   });
 
@@ -250,6 +262,22 @@ describe('token lists', () => {
       const { fontFamily } = token.value as Record<string, unknown>;
       const capitals = /^typography\.(display|heading|label)\b/.test(token.path);
       assert.equal(fontFamily === '{font-family.barlow-condensed}', capitals, token.path);
+    }
+  });
+
+  test('a strong text style is the style it is named after, with more weight', () => {
+    for (const mode of MODES) {
+      const styles = new Map(semantic(mode).map((token) => [token.path, token.value as Record<string, unknown>]));
+      const strong = [...styles].filter(([path]) => path.startsWith('typography.') && path.endsWith('-strong'));
+      assert.ok(strong.length > 0, 'no strong text style');
+      for (const [path, value] of strong) {
+        const base = styles.get(path.replace(/-strong$/, ''));
+        assert.ok(base, `${path} has no base style`);
+        assert.deepEqual({ ...value, fontWeight: base['fontWeight'] }, base, path);
+        const weight = (style: Record<string, unknown>) =>
+          Number(index.get(referencePath(String(style['fontWeight'])))?.value);
+        assert.ok(weight(value) > weight(base), `${path} is no heavier than its base style`);
+      }
     }
   });
 

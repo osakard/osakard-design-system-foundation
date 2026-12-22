@@ -87,6 +87,16 @@
           "lineHeight": "{line-height.150}"
         },
         "$description": "Default text: table cells, fields and messages."
+      },
+      "medium-strong": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.350}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.150}"
+        },
+        "$description": "Body text that leads its row: a card name, the price that decides."
       }
     },
     "caption": {
