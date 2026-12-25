@@ -353,7 +353,7 @@ Motion tokens, touch targets and more icon sizes, each when an app needs them.
 
 ## Versions
 
-Releases are git tags (`v0.2.0`). The [changelog](CHANGELOG.md) lists every change, and
+Releases are git tags (`v0.3.0`). The [changelog](CHANGELOG.md) lists every change, and
 [docs/consuming.md](docs/consuming.md#versions) says what makes a version major, minor or patch.
 
 ## License

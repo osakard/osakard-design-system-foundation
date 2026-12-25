@@ -80,6 +80,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 2. Set the same version in `package.json` and `package-lock.json`
    (`npm version 0.0.2 --no-git-tag-version`), and in the examples of the
    [README](README.md#versions) and [docs/consuming.md](docs/consuming.md#how-an-app-gets-a-version).
+   For a new family of tokens, add the version it starts at to `docs/consuming.md`.
 3. Open a pull request named `Release 0.0.2`, and squash and merge it once CI passes.
 4. Tag the merged commit on `main`, then push the tag. A pushed tag cannot be moved or deleted, so
    check the commit first:

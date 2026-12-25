@@ -7,12 +7,21 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+Sizes and two large text styles join the foundation. No existing value changes.
+
 ### Added
 
 - Text styles for a name or a figure shown large in its own letter case: `typography.body.x-large`
   and `typography.body.x-large-strong`.
 - Sizes: `control-height.small` and `control-height.medium`, the smallest height of a control,
   `icon-size.small`, and the `size` primitives, on the same 4 px rule as `space`.
+
+### Changed
+
+- The use of `padding.small`: at the top and bottom of a control, it is for the medium size only,
+  since a small control takes no padding there.
 
 ## [0.2.0] - 2026-12-22
 
@@ -80,7 +89,8 @@ First release.
 - Guidelines: naming, adding a token, using the foundation in an app, colour usage.
 - Security policy, issue templates and pull request template.
 
-[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/osakard/osakard-design-system-foundation/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.3.0
 [0.2.0]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.2.0
 [0.1.0]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.1.0
 [0.0.1]: https://github.com/osakard/osakard-design-system-foundation/releases/tag/v0.0.1
