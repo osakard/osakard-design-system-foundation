@@ -1,0 +1,23 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "control-height": {
+    "$type": "dimension",
+    "$description": "Smallest height of a control. A minimum: the control grows when its text does.",
+    "small": {
+      "$value": "{size.700}",
+      "$description": "Compact buttons, in a row or a toolbar."
+    },
+    "medium": {
+      "$value": "{size.1000}",
+      "$description": "Buttons and fields, by default."
+    }
+  },
+  "icon-size": {
+    "$type": "dimension",
+    "$description": "Width and height of an icon.",
+    "small": {
+      "$value": "{size.400}",
+      "$description": "Icons beside text, in a button or a row."
+    }
+  }
+}

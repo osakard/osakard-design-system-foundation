@@ -128,8 +128,8 @@ function under(markdown: string, heading: string): string {
 const primitiveTokens = files.filter((file) => file.layer === 'primitives').flatMap(flatten);
 const root = (token: Token) => token.path.split('.')[0] ?? '';
 
-/** The scales of space, corners and lines; the other primitives but colours and shadows set text. */
-const LENGTHS = ['space', 'radius', 'stroke'];
+/** The scales of space, corners, sizes and lines; the other primitives but colours and shadows set text. */
+const LENGTHS = ['space', 'radius', 'size', 'stroke'];
 const lengths = primitiveTokens.filter((token) => LENGTHS.includes(root(token)));
 const numbered = primitiveTokens.filter((token) => !['color', 'shadow'].includes(root(token)));
 const textPrimitives = numbered.filter((token) => !LENGTHS.includes(root(token)));
@@ -229,16 +229,16 @@ describe('token lists', () => {
     assert.deepEqual(rows(under(readme, 'Shadow primitives')), expected);
   });
 
-  test('README.md lists every padding, spacing, corner and border-width token, with its primitive and its use', () => {
+  test('README.md lists every padding, spacing, corner, size and border-width token, with its primitive and its use', () => {
     const tokens = semantic('light').filter(isDimension);
     const expected = tokens.map((token) => [`\`${token.path}\``, primitive(token.value), token.description]);
-    const listed = ['Spacing and corners', 'Border widths'].flatMap((heading) => rows(under(readme, heading)));
+    const listed = ['Spacing and corners', 'Sizes', 'Border widths'].flatMap((heading) => rows(under(readme, heading)));
     assert.deepEqual(listed.sort(), expected.sort());
   });
 
-  test('README.md lists every space, radius and stroke primitive, with its value', () => {
+  test('README.md lists every space, radius, size and stroke primitive, with its value', () => {
     const expected = lengths.map((token) => [`\`${token.path}\``, size(token.value)]);
-    const listed = ['Space and radius primitives', 'Stroke primitives'].flatMap((heading) =>
+    const listed = ['Space and radius primitives', 'Size primitives', 'Stroke primitives'].flatMap((heading) =>
       rows(under(readme, heading)),
     );
     assert.deepEqual(listed.sort(), expected.sort());

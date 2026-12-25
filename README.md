@@ -11,22 +11,22 @@ OSAKARD is a French trading card shop, and Osakard Studio builds its apps. The w
 (the first one will be Osakard Pricing) each pull a version of this repository and turn it into
 their own code. One source of truth, any number of platforms.
 
-It holds colours, shadows, spacing, corners, border widths and typography: primitives, and semantic
-tokens in light and dark modes. Motion comes next (see [Roadmap](#roadmap)).
+It holds colours, shadows, spacing, corners, sizes, border widths and typography: primitives, and
+semantic tokens in light and dark modes. Motion comes next (see [Roadmap](#roadmap)).
 
 **[See the preview](https://osakard.github.io/osakard-design-system-foundation/)**: the semantic
 tokens in both modes, then every primitive: each colour with its OKLCH value and its text contrast,
 or its opacity when it is translucent, each shadow on the surfaces of both modes, each space,
-radius and stroke at its size, and the values that make up the text styles.
+radius, size and stroke as it measures, and the values that make up the text styles.
 
 ## Principles
 
 - **Two layers.** Primitives are raw values (`color.yellow.300`, `space.400`). Semantic tokens give
   them a role (`content.primary`, `padding.medium`) and always point to a primitive. Components read
   semantic tokens only; there are no component tokens.
-- **Modes change references, never names.** Light and dark modes point the same semantic tokens
-  to other primitives, so no component changes from one mode to the other. Colours and shadows
-  change; padding, spacing, corners, border widths and text styles point to the same primitives in
+- **Modes change references, never names.** Light and dark modes point the same semantic tokens to
+  other primitives, so no component changes from one mode to the other. Colours and shadows change;
+  padding, spacing, corners, sizes, border widths and text styles point to the same primitives in
   both modes.
 - **Platform-agnostic.** No transformer, no CSS, no Swift here. Each app owns the transformer that
   fits it ([why](docs/consuming.md#why-transformers-live-in-the-apps)).
@@ -141,6 +141,31 @@ Corner radius of an element.
 | `corner.large`  | `radius.400`  | Cards, modals and sheets. |
 | `corner.full`   | `radius.full` | Pills and avatars.        |
 
+## Sizes
+
+How large an element is, named by size. Each token points to the same primitive in both modes.
+
+### `control-height`
+
+The smallest height of a control: a minimum, so that the control grows when the reader enlarges the
+text. The text is centred in it. A medium control has room for `padding.small` top and bottom; a
+small one takes no padding there, since its text and 8 px on each side would be taller than 28 px.
+Both are heights drawn on screen, not touch targets: on a touch screen, the app makes the area that
+responds larger than the control.
+
+| Token                   | Points to   | Use                                     |
+| ----------------------- | ----------- | --------------------------------------- |
+| `control-height.small`  | `size.700`  | Compact buttons, in a row or a toolbar. |
+| `control-height.medium` | `size.1000` | Buttons and fields, by default.         |
+
+### `icon-size`
+
+The width and the height of an icon.
+
+| Token             | Points to  | Use                                      |
+| ----------------- | ---------- | ---------------------------------------- |
+| `icon-size.small` | `size.400` | Icons beside text, in a button or a row. |
+
 ## Border widths
 
 How wide a border is, named by weight. Its colour is a [`border`](#border) token: the root `border`
@@ -157,18 +182,20 @@ The text styles an app uses, named by role. Each style sets five properties, and
 to a primitive: the columns give its step, `font-size` `1200` being `font-size.1200`. The styles are
 the same in both modes; the colour of a text is a [`content`](#content) token.
 
-| Token                           | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                                |
-| ------------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ------------------------------------------------------------------ |
-| `typography.display`            | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                                 |
-| `typography.heading.large`      | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                                   |
-| `typography.heading.medium`     | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                                     |
-| `typography.heading.small`      | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                                   |
-| `typography.label.large`        | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                                  |
-| `typography.label.small`        | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.                            |
-| `typography.body.large`         | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                                            |
-| `typography.body.medium`        | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.                    |
-| `typography.body.medium-strong` | `inter`            | `semi-bold`   | `350`       | `150`         | `normal`         | 14 / 21         | Body text that leads its row: a card name, the price that decides. |
-| `typography.caption`            | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes.               |
+| Token                            | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                                |
+| -------------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ------------------------------------------------------------------ |
+| `typography.display`             | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                                 |
+| `typography.heading.large`       | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                                   |
+| `typography.heading.medium`      | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                                     |
+| `typography.heading.small`       | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                                   |
+| `typography.label.large`         | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                                  |
+| `typography.label.small`         | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.                            |
+| `typography.body.x-large`        | `inter`            | `regular`     | `500`       | `125`         | `normal`         | 20 / 25         | A name or a figure shown large, in its own letter case.            |
+| `typography.body.x-large-strong` | `inter`            | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Large text that leads its block: a card name, a price.             |
+| `typography.body.large`          | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                                            |
+| `typography.body.medium`         | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.                    |
+| `typography.body.medium-strong`  | `inter`            | `semi-bold`   | `350`       | `150`         | `normal`         | 14 / 21         | Body text that leads its row: a card name, the price that decides. |
+| `typography.caption`             | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes.               |
 
 Barlow Condensed is always set in capitals, and Inter never is. A price, a quantity or a percentage
 takes tabular figures, so that its digits line up in a column. DTCG has no property for either: they
@@ -237,9 +264,21 @@ between two elements is a spacing token. `radius.full` is large enough to round 
 | `radius.400`  | 16 px   |
 | `radius.full` | 9999 px |
 
+## Size primitives
+
+The size of an element, numbered on the same rule as space and radius: step N is N / 100 × 4 px, so
+`size.400` is 16 px. Control-height and icon-size tokens point to `size`
+([why](docs/naming.md#why-size-control-height-and-icon-size)).
+
+| Token       | Value |
+| ----------- | ----- |
+| `size.400`  | 16 px |
+| `size.700`  | 28 px |
+| `size.1000` | 40 px |
+
 ## Stroke primitives
 
-The width of a line, numbered on the same rule as space and radius: step N is N / 100 × 4 px, so
+The width of a line, numbered on the same rule as space, radius and size: step N is N / 100 × 4 px, so
 `stroke.25` is 1 px. Border-width tokens point to `stroke`
 ([why](docs/naming.md#why-stroke-and-border-width)).
 
@@ -250,7 +289,7 @@ The width of a line, numbered on the same rule as space and radius: step N is N 
 
 ## Typography primitives
 
-Text sizes follow the same rule as space, radius and stroke: step N is N / 100 × 4 px, so
+Text sizes follow the same rule as space, radius, size and stroke: step N is N / 100 × 4 px, so
 `font-size.350` is 14 px. A line-height step is a ratio of the text size: step N is N / 100. Families,
 weights and letter spacing are named with words ([why](docs/naming.md#why-words-and-steps-in-typography)).
 
@@ -289,7 +328,7 @@ into `dist/index.html`; the Preview workflow publishes it on GitHub Pages on eve
 
 ```text
 tokens/
-  primitives/            Raw values: colours, shadows, space, radius, stroke, typography
+  primitives/            Raw values: colours, shadows, space, radius, size, stroke, typography
   semantic/              Roles pointing to primitives, one folder per mode
   osakard.resolver.json  Which files make up each mode
 src/                     Token loading and dimensions, colour maths, shadow and typography values,
@@ -309,7 +348,7 @@ docs/                    Guidelines
 
 ## Roadmap
 
-Motion tokens, then sizes (controls, icons, touch targets), each when an app needs them.
+Motion tokens, touch targets and more icon sizes, each when an app needs them.
 
 ## Versions
 

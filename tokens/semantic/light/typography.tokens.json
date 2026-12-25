@@ -68,6 +68,26 @@
       }
     },
     "body": {
+      "x-large": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.500}",
+          "fontWeight": "{font-weight.regular}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "A name or a figure shown large, in its own letter case."
+      },
+      "x-large-strong": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.500}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Large text that leads its block: a card name, a price."
+      },
       "large": {
         "$value": {
           "fontFamily": "{font-family.inter}",

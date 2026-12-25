@@ -17,6 +17,9 @@
           "$ref": "primitives/shadow.tokens.json"
         },
         {
+          "$ref": "primitives/size.tokens.json"
+        },
+        {
           "$ref": "primitives/space.tokens.json"
         },
         {
@@ -46,6 +49,9 @@
             "$ref": "semantic/light/shadow.tokens.json"
           },
           {
+            "$ref": "semantic/light/size.tokens.json"
+          },
+          {
             "$ref": "semantic/light/space.tokens.json"
           },
           {
@@ -64,6 +70,9 @@
           },
           {
             "$ref": "semantic/dark/shadow.tokens.json"
+          },
+          {
+            "$ref": "semantic/dark/size.tokens.json"
           },
           {
             "$ref": "semantic/dark/space.tokens.json"
