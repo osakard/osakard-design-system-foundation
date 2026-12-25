@@ -395,12 +395,12 @@ describe('scales', () => {
 });
 
 describe('dimensions', () => {
-  test('accepts px values, and space and radius steps that hold their value', () => {
+  test('accepts px values, and the steps of a known scale that hold their value', () => {
     const issues = checkDimensions([
       file('primitives', {
         space: { $type: 'dimension', '0': px(0), '50': px(2), '100': px(4), '400': px(16), '1600': px(64) },
         radius: { $type: 'dimension', '100': px(4), '150': px(6), full: px(9999) },
-        size: { $type: 'dimension', '100': px(40) },
+        unknown: { $type: 'dimension', '100': px(40) },
       }),
     ]);
     assert.deepEqual(issues, []);
@@ -456,6 +456,13 @@ describe('dimensions', () => {
       'stroke.25: is 2 px; step 25 is 25 / 100 × 4 px, so 1 px',
       'stroke.50: is 1 px; step 50 is 50 / 100 × 4 px, so 2 px',
     ]);
+  });
+
+  test('checks the steps of the size scale', () => {
+    const issues = checkDimensions([
+      file('primitives', { size: { $type: 'dimension', '700': px(28), '1000': px(44) } }),
+    ]);
+    assert.deepEqual(messages(issues), ['size.1000: is 44 px; step 1000 is 1000 / 100 × 4 px, so 40 px']);
   });
 
   test('checks the steps of a scale only, not the tokens of a nested group', () => {

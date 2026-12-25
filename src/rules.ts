@@ -51,7 +51,7 @@ export interface Issue {
 export const SCALE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 
 /** The scales whose numeric steps hold their value: step `N` is `N` / 100 × 4 px. */
-export const DIMENSION_SCALES = ['space', 'radius', 'stroke', 'font-size'];
+export const DIMENSION_SCALES = ['space', 'radius', 'size', 'stroke', 'font-size'];
 
 /** The value of step 100 of a dimension scale, in px: `space.100` is 4 px, `space.400` 16 px. */
 export const STEP_100 = 4;

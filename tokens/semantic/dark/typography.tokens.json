@@ -68,6 +68,26 @@
       }
     },
     "body": {
+      "x-large": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.500}",
+          "fontWeight": "{font-weight.regular}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "A name or a figure shown large, in its own letter case, that does not lead its block."
+      },
+      "x-large-strong": {
+        "$value": {
+          "fontFamily": "{font-family.inter}",
+          "fontSize": "{font-size.500}",
+          "fontWeight": "{font-weight.semi-bold}",
+          "letterSpacing": "{letter-spacing.normal}",
+          "lineHeight": "{line-height.125}"
+        },
+        "$description": "Large text that leads its block, in its own letter case: the name of a trading card, a price."
+      },
       "large": {
         "$value": {
           "fontFamily": "{font-family.inter}",

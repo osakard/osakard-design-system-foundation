@@ -1,0 +1,25 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "size": {
+    "$type": "dimension",
+    "$description": "Size scale of an element, on the same rule as space, radius and stroke. Step 100 is 4 px, and step N is N / 100 × 4 px: size.400 is 16 px.",
+    "400": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "700": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "1000": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
+  }
+}

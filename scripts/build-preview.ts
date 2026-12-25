@@ -1,11 +1,11 @@
 /**
  * Builds `dist/index.html`: every semantic colour and shadow in light and dark mode, on the page
- * background of its mode, with the primitive it points to, every padding, spacing, corner and
- * border-width token drawn at its size, and every text style set in its font; then every colour
+ * background of its mode, with the primitive it points to, every padding, spacing, corner,
+ * size and border-width token drawn at its size, and every text style set in its font; then every colour
  * primitive as a swatch, with its hex, its OKLCH value and its contrast against black and white
  * text. A translucent colour has no contrast of its own: it veils half of a pattern and shows its
- * opacity instead. Then every shadow primitive lifting the surface of both modes, every space step
- * as a bar of its width, every radius on a square, every stroke as a line of its width, and the
+ * opacity instead. Then every shadow primitive lifting the surface of both modes, every space and
+ * size step as a bar of its width, every radius on a square, every stroke as a line of its width, and the
  * values that make up the text styles. Tokens only, no component: those belong to the apps.
  * Generated from the token files, so it is never stale.
  */
@@ -364,12 +364,14 @@ const label = (token: DimensionToken) => `${token.value.value} ${escape(token.va
 
 /**
  * Each semantic dimension family and the primitive scale it points to, in the order the preview
- * draws them: space inside, space between, corners, then border widths.
+ * draws them: space inside, space between, corners, sizes, then border widths.
  */
 const DIMENSION_FAMILIES: Record<string, string> = {
   padding: 'space',
   spacing: 'space',
   corner: 'radius',
+  'control-height': 'size',
+  'icon-size': 'size',
   'border-width': 'stroke',
 };
 const DIMENSION_ORDER = Object.keys(DIMENSION_FAMILIES);
@@ -390,7 +392,7 @@ function semantic(path: string): Token {
   return token;
 }
 
-/** The primitive a padding, spacing, corner or border-width token resolves to, the same in every mode. */
+/** The primitive a semantic dimension resolves to, the same in every mode. */
 function dimensionTarget(token: Token): DimensionToken {
   const scale = DIMENSION_FAMILIES[dimensionFamily(token)];
   const modeIndex = modeIndexes.get(MODES[0]);
@@ -402,7 +404,7 @@ function dimensionTarget(token: Token): DimensionToken {
 
 /**
  * A semantic dimension drawn at its size: a padding around a block, a gap between blocks, a corner,
- * a border of that width.
+ * a block of that height, a square of that side, a border of that width.
  */
 function dimensionSpecimen(token: Token, target: DimensionToken): string {
   const size = px(target);
@@ -414,6 +416,10 @@ function dimensionSpecimen(token: Token, target: DimensionToken): string {
       return `<div class="gap" style="gap:${size}"><span></span><span></span><span></span></div>`;
     case 'corner':
       return `<span class="round" style="border-radius:${size}"></span>`;
+    case 'control-height':
+      return `<span class="control" style="height:${size}"></span>`;
+    case 'icon-size':
+      return `<span class="icon" style="width:${size};height:${size}"></span>`;
     case 'border-width':
       return `<span class="outlined" style="border-width:${size}"></span>`;
     default:
@@ -503,23 +509,25 @@ const semanticSection =
     ? ''
     : `<section aria-labelledby="semantic">
   <h2 id="semantic" class="part">Semantic tokens</h2>
-  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing, corners and border widths point to the same primitive in both modes, drawn here at their size. So do the text styles, each shown with its size and line height; prices and columns of numbers take tabular figures.</p>
+  <p>${semanticTokens.length} tokens, one name in both modes: what apps use. Each colour sits on the page background of its mode; ${onFills} sit on the fill they are made for, and <code>${SCRIM_TOKEN}</code> covers half of a pattern, which shows through it. Each semantic shadow lifts a card of <code>background.surface</code> over the page of its mode; its layers read x, y, blur and spread in px, then the opacity of their colour. Padding, spacing, corners, sizes and border widths point to the same primitive in both modes, drawn here at their size. So do the text styles, each shown with its size and line height; prices and columns of numbers take tabular figures.</p>
   ${familyTables}
   ${dimensionTables}
   ${typographyTable}
 </section>
 <h2 class="part">Colour primitives</h2>`;
 
-// Space, radius and stroke primitives.
+// Space, radius, size and stroke primitives.
 const dimensionTokens = files.flatMap(flatten).filter(isDimension);
 const spaceTokens = dimensionTokens.filter((token) => family(token) === 'space');
 const radiusTokens = dimensionTokens.filter((token) => family(token) === 'radius');
+const sizeTokens = dimensionTokens.filter((token) => family(token) === 'size');
 const strokeTokens = dimensionTokens.filter((token) => family(token) === 'stroke');
 
 const use = (token: Token) => (token.description ? `<span class="use">${escape(token.description)}</span>` : '');
 
-const spaceList = `<ul class="spaces" role="list">
-${spaceTokens
+/** The steps of a scale, each drawn as a bar of its width. */
+const barList = (tokens: DimensionToken[]) => `<ul class="spaces" role="list">
+${tokens
   .map(
     (token) =>
       `  <li class="space"><code class="name">${escape(token.path)}</code><span class="size">${label(token)}</span><span class="bar-track"><span class="bar" style="width:${px(token)}"></span></span>${use(token)}</li>`,
@@ -549,14 +557,14 @@ const dimensionSection =
   dimensionTokens.length === 0
     ? ''
     : `<section aria-labelledby="dimensions">
-  <h2 id="dimensions" class="part">Space, radius and stroke primitives</h2>
-  <p>Raw values that apps reach only through padding, spacing, corner and border-width tokens. A px is a CSS pixel on the web and a point on Apple platforms.</p>
+  <h2 id="dimensions" class="part">Space, radius, size and stroke primitives</h2>
+  <p>Raw values that apps reach only through padding, spacing, corner, control-height, icon-size and border-width tokens. A px is a CSS pixel on the web and a point on Apple platforms.</p>
   ${
     spaceTokens.length === 0
       ? ''
       : `<h3 id="dimension-space">space</h3>
   ${groupDescription('space', files)}
-  ${spaceList}`
+  ${barList(spaceTokens)}`
   }
   ${
     radiusTokens.length === 0
@@ -564,6 +572,13 @@ const dimensionSection =
       : `<h3 id="dimension-radius">radius</h3>
   ${groupDescription('radius', files)}
   ${radiusList}`
+  }
+  ${
+    sizeTokens.length === 0
+      ? ''
+      : `<h3 id="dimension-size">size</h3>
+  ${groupDescription('size', files)}
+  ${barList(sizeTokens)}`
   }
   ${
     strokeTokens.length === 0
@@ -707,6 +722,8 @@ ${modeColors}
   .radius { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-content: start; }
   .radius .corner { grid-column: 1 / -1; width: 96px; height: 96px; margin-bottom: 10px; background: var(--accent-subtle); border: 2px solid var(--accent); }
   .radius .use { grid-column: 1 / -1; }
+  .control { width: 112px; background: var(--accent-subtle); outline: 1px dashed var(--accent); outline-offset: -1px; }
+  .icon { background: var(--accent); }
   .outlined { width: 112px; height: 56px; background: var(--accent-subtle); border: 0 solid var(--accent); }
   .strokes { margin: 0; padding: 0; list-style: none; }
   .stroke { display: grid; grid-template-columns: 10ch 7ch 80px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
@@ -758,7 +775,7 @@ ${modeColors}
 <main>
 <header>
   <h1>Design tokens</h1>
-  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, space, radius and stroke, then the values of the text styles. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
+  <p>Osakard Studio design system foundation, built from the main branch (last release: ${escape(version)}). Semantic tokens first, in light and dark mode; then the primitives, raw values that apps reach only through semantic tokens: colours, shadows, space, radius, size and stroke, then the values of the text styles. Each colour swatch shows its hex fallback, its OKLCH lightness, chroma and hue, and the contrast of the more readable text colour, black or white. WCAG 2.1: AA from 4.5:1; AA large from 3:1, for text of 24 px, or 18.66 px bold. Ratios are rounded down.</p>
   <p class="meta">Generated from <code>tokens/</code>.</p>
 </header>
 ${semanticSection}

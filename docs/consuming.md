@@ -28,11 +28,11 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   sRGB value. The hue is `"none"` for black, white and grays. A translucent colour, such as
   `color.black-translucent`, adds `alpha`, from 0 to 1: its `hex` stays opaque, so an app that reads
   `hex` applies the alpha itself.
-- A dimension, a space, a radius, a stroke, a text size or a letter spacing, is
+- A dimension, a space, a radius, a size, a stroke, a text size or a letter spacing, is
   `{ "value": 16, "unit": "px" }`. A px is a CSS pixel on the web and a point on Apple platforms. On
-  the web, an app may convert a space or a radius to rem: 16 px is 1 rem at the default text size. A
-  stroke stays in px, since 1 px as a rem can round to nothing. Text sizes and letter spacing are
-  covered in [reading a text style](#reading-a-text-style). The app's transformer does the
+  the web, an app may convert a space, a radius or a size to rem: 16 px is 1 rem at the default text
+  size. A stroke stays in px, since 1 px as a rem can round to nothing. Text sizes and letter spacing
+  are covered in [reading a text style](#reading-a-text-style). The app's transformer does the
   conversion; the tokens stay in px.
 - A shadow (`$type: "shadow"`) is one layer, or an array of layers drawn together on the same
   element, as CSS draws the comma-separated layers of one `box-shadow`. DTCG allows both forms, so
@@ -44,9 +44,12 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   adapts the values.
 - A text style (`$type: "typography"`) is an object of five references, one per property: see
   [reading a text style](#reading-a-text-style).
-- Padding, spacing, corner, border-width and typography tokens are the same in both modes: only
-  colours and shadows change with the mode. A border reads two tokens: its colour from `border`, its
-  width from `border-width`.
+- Padding, spacing, corner, control-height, icon-size, border-width and typography tokens are the
+  same in both modes: only colours and shadows change with the mode. A border reads two tokens: its
+  colour from `border`, its width from `border-width`.
+- A `control-height` is a minimum (`min-height` in CSS, `frame(minHeight:)` in SwiftUI), so that a
+  control grows with its text. An icon beside text grows with it too: a size in rem on the web,
+  `@ScaledMetric` in SwiftUI.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).

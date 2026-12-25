@@ -7,6 +7,13 @@ Every notable change of the foundation. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Text styles for a name or a figure shown large in its own letter case: `typography.body.x-large`
+  and `typography.body.x-large-strong`.
+- Sizes: `control-height.small` and `control-height.medium`, the smallest height of a control,
+  `icon-size.small`, and the `size` primitives, on the same 4 px rule as `space`.
+
 ## [0.2.0] - 2026-12-22
 
 Shadows, space, corners, border widths and typography join the colours. One existing token changes:
