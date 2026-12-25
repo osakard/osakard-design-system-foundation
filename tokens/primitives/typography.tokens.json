@@ -24,7 +24,7 @@
   },
   "font-size": {
     "$type": "dimension",
-    "$description": "Text size scale, on the same rule as space, radius and stroke. Step 100 is 4 px, and step N is N / 100 × 4 px: font-size.350 is 14 px.",
+    "$description": "Text size scale, on the same rule as space, radius, size and stroke. Step 100 is 4 px, and step N is N / 100 × 4 px: font-size.350 is 14 px.",
     "300": {
       "$value": {
         "value": 12,

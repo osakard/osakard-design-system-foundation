@@ -5,11 +5,11 @@
     "$description": "Smallest height of a control. A minimum: the control grows when its text does.",
     "small": {
       "$value": "{size.700}",
-      "$description": "Compact buttons, in a row or a toolbar."
+      "$description": "Smallest height of a compact button, in a row or a toolbar. No padding top and bottom."
     },
     "medium": {
       "$value": "{size.1000}",
-      "$description": "Buttons and fields, by default."
+      "$description": "Smallest height of a button or a field, by default."
     }
   },
   "icon-size": {

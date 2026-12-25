@@ -110,14 +110,15 @@ both modes. A value is in px, a CSS pixel on the web and a point on Apple platfo
 ### `padding`
 
 Space inside an element, between its edge and its content. A padding token applies to all four
-sides or to one axis, and a component may combine two of them, one per axis: a button or a field
-takes `padding.small` top and bottom (8 px) and `padding.medium` left and right (16 px).
+sides or to one axis, and a component may combine two of them, one per axis: a medium
+button or field takes `padding.small` top and bottom (8 px) and `padding.medium` left and right
+(16 px).
 
-| Token            | Points to   | Use                                                                                |
-| ---------------- | ----------- | ---------------------------------------------------------------------------------- |
-| `padding.small`  | `space.200` | All sides of badges, chips and compact rows; top and bottom of buttons and fields. |
-| `padding.medium` | `space.400` | All sides of cards; left and right of buttons and fields.                          |
-| `padding.large`  | `space.600` | All sides of modals and sheets, and the edges of a page.                           |
+| Token            | Points to   | Use                                                                                       |
+| ---------------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `padding.small`  | `space.200` | All sides of badges, chips and compact rows; top and bottom of medium buttons and fields. |
+| `padding.medium` | `space.400` | All sides of cards; left and right of buttons and fields.                                 |
+| `padding.large`  | `space.600` | All sides of modals and sheets, and the edges of a page.                                  |
 
 ### `spacing`
 
@@ -153,10 +154,10 @@ small one takes no padding there, since its text and 8 px on each side would be 
 Both are heights drawn on screen, not touch targets: on a touch screen, the app makes the area that
 responds larger than the control.
 
-| Token                   | Points to   | Use                                     |
-| ----------------------- | ----------- | --------------------------------------- |
-| `control-height.small`  | `size.700`  | Compact buttons, in a row or a toolbar. |
-| `control-height.medium` | `size.1000` | Buttons and fields, by default.         |
+| Token                   | Points to   | Use                                                                                    |
+| ----------------------- | ----------- | -------------------------------------------------------------------------------------- |
+| `control-height.small`  | `size.700`  | Smallest height of a compact button, in a row or a toolbar. No padding top and bottom. |
+| `control-height.medium` | `size.1000` | Smallest height of a button or a field, by default.                                    |
 
 ### `icon-size`
 
@@ -182,20 +183,20 @@ The text styles an app uses, named by role. Each style sets five properties, and
 to a primitive: the columns give its step, `font-size` `1200` being `font-size.1200`. The styles are
 the same in both modes; the colour of a text is a [`content`](#content) token.
 
-| Token                            | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                                |
-| -------------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | ------------------------------------------------------------------ |
-| `typography.display`             | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                                 |
-| `typography.heading.large`       | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                                   |
-| `typography.heading.medium`      | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                                     |
-| `typography.heading.small`       | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                                   |
-| `typography.label.large`         | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                                  |
-| `typography.label.small`         | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.                            |
-| `typography.body.x-large`        | `inter`            | `regular`     | `500`       | `125`         | `normal`         | 20 / 25         | A name or a figure shown large, in its own letter case.            |
-| `typography.body.x-large-strong` | `inter`            | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Large text that leads its block: a card name, a price.             |
-| `typography.body.large`          | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                                            |
-| `typography.body.medium`         | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.                    |
-| `typography.body.medium-strong`  | `inter`            | `semi-bold`   | `350`       | `150`         | `normal`         | 14 / 21         | Body text that leads its row: a card name, the price that decides. |
-| `typography.caption`             | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes.               |
+| Token                            | `font-family`      | `font-weight` | `font-size` | `line-height` | `letter-spacing` | Size / line, px | Use                                                                                           |
+| -------------------------------- | ------------------ | ------------- | ----------- | ------------- | ---------------- | --------------- | --------------------------------------------------------------------------------------------- |
+| `typography.display`             | `barlow-condensed` | `semi-bold`   | `1200`      | `125`         | `normal`         | 48 / 60         | The one title that leads a screen.                                                            |
+| `typography.heading.large`       | `barlow-condensed` | `semi-bold`   | `800`       | `125`         | `normal`         | 32 / 40         | Title of a page.                                                                              |
+| `typography.heading.medium`      | `barlow-condensed` | `semi-bold`   | `600`       | `125`         | `normal`         | 24 / 30         | Title of a section or a modal.                                                                |
+| `typography.heading.small`       | `barlow-condensed` | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Title of a card.                                                                              |
+| `typography.label.large`         | `barlow-condensed` | `semi-bold`   | `400`       | `125`         | `wide`           | 16 / 20         | Buttons and tabs.                                                                             |
+| `typography.label.small`         | `barlow-condensed` | `semi-bold`   | `350`       | `125`         | `wide`           | 14 / 17.5       | Table headers, field labels and badges.                                                       |
+| `typography.body.x-large`        | `inter`            | `regular`     | `500`       | `125`         | `normal`         | 20 / 25         | A name or a figure shown large, in its own letter case, that does not lead its block.         |
+| `typography.body.x-large-strong` | `inter`            | `semi-bold`   | `500`       | `125`         | `normal`         | 20 / 25         | Large text that leads its block, in its own letter case: the name of a trading card, a price. |
+| `typography.body.large`          | `inter`            | `regular`     | `400`       | `150`         | `normal`         | 16 / 24         | Text to read at length.                                                                       |
+| `typography.body.medium`         | `inter`            | `regular`     | `350`       | `150`         | `normal`         | 14 / 21         | Default text: table cells, fields and messages.                                               |
+| `typography.body.medium-strong`  | `inter`            | `semi-bold`   | `350`       | `150`         | `normal`         | 14 / 21         | Body text that leads its row: a card name, the price that decides.                            |
+| `typography.caption`             | `inter`            | `regular`     | `300`       | `150`         | `normal`         | 12 / 18         | Captions, dates, help under a field and table notes.                                          |
 
 Barlow Condensed is always set in capitals, and Inter never is. A price, a quantity or a percentage
 takes tabular figures, so that its digits line up in a column. DTCG has no property for either: they

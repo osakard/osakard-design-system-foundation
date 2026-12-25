@@ -119,9 +119,9 @@ typography primitives are named with words instead ([why](#why-words-and-steps-i
 - **A semantic token is what a component reads.** `small`, `medium` and `large` say how much space
   or rounding a component takes, and a size can point to another step later without renaming it.
   Padding is the space inside an element: a padding token applies to all four sides or to one
-  axis, so a button takes `padding.small` top and bottom (8 px) and `padding.medium` left and right
-  (16 px). Spacing is the space between elements: a margin between two elements is a spacing token.
-  A corner is the radius of an element's corners.
+  axis, so a medium button takes `padding.small` top and bottom (8 px) and `padding.medium` left
+  and right (16 px). Spacing is the space between elements: a margin between two elements is a
+  spacing token. A corner is the radius of an element's corners.
 - **A name never carries its value.** `space.400` is a position on the scale, not 400 px nor 16 px,
   and `padding.medium` stays `padding.medium` whatever step it points to.
 
@@ -173,7 +173,8 @@ already holds a value.
 
 `typography.body.x-large` and `typography.heading.small` are both 20 px, but a heading is set in
 capitals and a body style never is. Text that must keep its letter case, such as the card number
-214a, takes the body style.
+214a, takes the body style. The two `body.x-large` styles have the line height of a heading, 125,
+since they set a name or a figure, not text to read at length.
 
 The root is `typography` rather than `text`, so that nobody looks there for a text colour, which is a
 `content` token.

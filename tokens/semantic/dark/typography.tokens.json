@@ -76,7 +76,7 @@
           "letterSpacing": "{letter-spacing.normal}",
           "lineHeight": "{line-height.125}"
         },
-        "$description": "A name or a figure shown large, in its own letter case."
+        "$description": "A name or a figure shown large, in its own letter case, that does not lead its block."
       },
       "x-large-strong": {
         "$value": {
@@ -86,7 +86,7 @@
           "letterSpacing": "{letter-spacing.normal}",
           "lineHeight": "{line-height.125}"
         },
-        "$description": "Large text that leads its block: a card name, a price."
+        "$description": "Large text that leads its block, in its own letter case: the name of a trading card, a price."
       },
       "large": {
         "$value": {

@@ -48,7 +48,8 @@ The foundation ships JSON only. Each app turns it into its own platform code.
   same in both modes: only colours and shadows change with the mode. A border reads two tokens: its
   colour from `border`, its width from `border-width`.
 - A `control-height` is a minimum (`min-height` in CSS, `frame(minHeight:)` in SwiftUI), so that a
-  control grows with its text.
+  control grows with its text. An icon beside text grows with it too: a size in rem on the web,
+  `@ScaledMetric` in SwiftUI.
 - `osakard.resolver.json` says which files make up each mode: the primitives, then the semantic
   tokens of `light` (the default) or `dark`. It follows the
   [DTCG Resolver Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/).
